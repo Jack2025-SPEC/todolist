@@ -1,241 +1,3273 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>圣诞 TodoList</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
-body{background:linear-gradient(180deg,#0b1830,#142b4d);color:#fff;min-height:100vh;padding-bottom:70px;overflow-x:hidden;}
-.snowflake{position:fixed;top:-10px;color:#fff;font-size:1rem;animation:fall linear infinite;opacity:.8;pointer-events:none;z-index:1;}
-@keyframes fall{to{transform:translateY(100vh) rotate(360deg);}}
-.container{max-width:1100px;margin:0 auto;padding:20px;position:relative;z-index:2;}
-.card{background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border-radius:20px;padding:24px;border:1px solid rgba(255,255,255,.2);}
-.tree-box{display:flex;flex-direction:column;align-items:center;}
-.star{font-size:42px;color:#ffd700;margin-bottom:-6px;animation:twinkle .7s alternate infinite;}
-@keyframes twinkle{from{opacity:.6;transform:scale(.9);}to{opacity:1;transform:scale(1.1);}}
-.tree{width:0;height:0;border-left:70px solid transparent;border-right:70px solid transparent;border-bottom:100px solid #1a7a3c;}
-.tree.t2{border-left-width:90px;border-right-width:90px;border-bottom-width:110px;margin-top:-35px;}
-.tree.t3{border-left-width:110px;border-right-width:110px;border-bottom-width:130px;margin-top:-40px;}
-.trunk{width:36px;height:50px;background:#7b4b28;margin-top:-8px;border-radius:0 0 6px 6px;}
-h1{text-align:center;color:#ffd700;margin-bottom:20px;text-shadow:0 0 8px #c82333;}
-.form-group{margin-bottom:16px;}
-label{display:block;margin-bottom:6px;color:#ffeeba;}
-input,select,button{width:100%;padding:10px 12px;border-radius:10px;border:none;font-size:16px;}
-input,select{background:rgba(255,255,255,.9);color:#222;}
-.btn-row{display:flex;gap:10px;flex-wrap:wrap;}
-button{cursor:pointer;font-weight:bold;transition:.2s;}
-.btn-green{background:#28a745;color:#fff;}
-.btn-red{background:#c82333;color:#fff;}
-.btn-gold{background:#ffc107;color:#222;}
-.btn-blue{background:#007bff;color:#fff;}
-button:hover{transform:scale(1.02);}
-.main-header{text-align:center;margin-bottom:24px;}
-.main-content{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-@media(max-width:768px){.main-content{grid-template-columns:1fr;}}
-.category-filter{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;}
-.category-tag{padding:6px 10px;border-radius:20px;background:rgba(255,255,255,.15);cursor:pointer;font-size:14px;}
-.category-tag.active{background:#ffd700;color:#111;}
-.todo-item{display:flex;align-items:center;justify-content:space-between;padding:12px;background:rgba(255,255,255,.08);border-radius:12px;margin:8px 0;}
-.todo-item.done .todo-text{text-decoration:line-through;color:#aaa;}
-.todo-left{display:flex;align-items:center;gap:10px;}
-.timer-box{text-align:center;}
-.timer-display{font-size:36px;color:#ffd700;margin:16px 0;}
-.timer-buttons{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-.music-bar{text-align:center;margin-bottom:16px;}
-footer{text-align:center;position:fixed;bottom:10px;width:100%;font-size:14px;color:#ddd;z-index:2;}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>圣诞特别版 To-Do List · ab server</title>
+  <style>
+    :root {
+      --bg-deep: #0b221a;
+      --bg-mid: #123529;
+      --bg-glow: #1b4d3e;
+      --glass-bg: rgba(16, 42, 33, 0.62);
+      --glass-bg-strong: rgba(13, 34, 27, 0.78);
+      --glass-border: rgba(246, 211, 130, 0.28);
+      --glass-border-hover: rgba(246, 211, 130, 0.58);
+      --gold: #f6d382;
+      --gold-strong: #ffca4b;
+      --gold-soft: rgba(246, 211, 130, 0.16);
+      --berry: #e64848;
+      --berry-dark: #b92b2b;
+      --mint: #5fe0b7;
+      --sky: #7cc4ff;
+      --cream: #fff9eb;
+      --text-main: #fff8ea;
+      --text-muted: rgba(255, 248, 234, 0.72);
+      --text-dim: rgba(255, 248, 234, 0.48);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.3);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(ellipse at 50% 15%, rgba(246, 211, 130, 0.14) 0%, transparent 45%),
+        radial-gradient(ellipse at 20% 80%, rgba(230, 72, 72, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, #071611 0%, #0d261d 42%, #13382b 78%, #091d16 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    /* 背景层：星星、圣诞树、雪花 */
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .stars-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .star-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff8d6;
+      box-shadow: 0 0 8px rgba(255, 240, 175, 0.9);
+      animation: twinkle var(--dur, 3s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .ground-snow {
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      bottom: -35px;
+      height: 130px;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: linear-gradient(180deg, rgba(240, 249, 255, 0.24) 0%, rgba(190, 224, 214, 0.08) 100%);
+      filter: blur(2px);
+    }
+
+    .tree-wrapper {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(82vw, 520px);
+      height: min(86vh, 690px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease, filter 0.8s ease;
+      opacity: 0.95;
+    }
+
+    body.logged-in .tree-wrapper {
+      opacity: 0.5;
+      transform: translateX(-50%) scale(1.04);
+      filter: saturate(0.95);
+    }
+
+    .tree-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
+    }
+
+    .tree-star-glow {
+      transform-origin: 200px 44px;
+      animation: starPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes starPulse {
+      0%, 100% { transform: scale(0.94); filter: drop-shadow(0 0 10px rgba(255, 214, 102, 0.85)); }
+      50% { transform: scale(1.1); filter: drop-shadow(0 0 24px rgba(255, 230, 128, 1)); }
+    }
+
+    .fairy-light {
+      animation: lightBreath var(--ldur, 2s) ease-in-out infinite;
+      animation-delay: var(--ldelay, 0s);
+    }
+
+    @keyframes lightBreath {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    /* 主容器 */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 20px 28px 18px;
+      }
+    }
+
+    /* 磨砂玻璃通用类 */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+
+    .glass-sub {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+    }
+
+    /* 按钮 */
+    button, .btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e84b4b 0%, #c82e36 100%);
+      color: #fff;
+      font-weight: 600;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 6px 18px rgba(200, 46, 54, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 10px 22px rgba(200, 46, 54, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ffe08a 0%, #f0b949 100%);
+      color: #2b1a00;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 6px 18px rgba(240, 185, 73, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--glass-border-hover);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: var(--glass-border);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.danger:hover {
+      background: rgba(230, 72, 72, 0.28);
+      border-color: rgba(230, 72, 72, 0.6);
+    }
+
+    /* 输入框 */
+    .input, .select, .textarea {
+      width: 100%;
+      background: rgba(7, 22, 17, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .input::placeholder, .textarea::placeholder {
+      color: var(--text-dim);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(246, 211, 130, 0.2);
+    }
+
+    .select option {
+      background: #0f2c22;
+      color: #fff;
+    }
+
+    /* ============ 登录 / 注册视图 ============ */
+    .auth-view {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 28px 26px 24px;
+      background: rgba(11, 32, 24, 0.72);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #e64848, #f6d382, #5fe0b7, #f6d382, #e64848);
+    }
+
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(246, 211, 130, 0.14);
+      border: 1px solid rgba(246, 211, 130, 0.35);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .auth-brand h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 12px rgba(246, 211, 130, 0.25);
+    }
+
+    .auth-brand p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      padding: 10px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, rgba(246, 211, 130, 0.24), rgba(230, 72, 72, 0.2));
+      color: var(--gold);
+      border: 1px solid rgba(246, 211, 130, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap .input {
+      padding-right: 44px;
+    }
+
+    .pwd-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      padding: 4px 6px;
+    }
+
+    .form-row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .form-error {
+      background: rgba(230, 72, 72, 0.18);
+      border: 1px solid rgba(230, 72, 72, 0.45);
+      color: #ffd0d0;
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .form-error.show {
+      display: block;
+      animation: shake 0.32s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0 12px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .auth-divider::before, .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* ============ 主应用视图 ============ */
+    .main-app {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      gap: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--glass-bg-strong);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(230, 72, 72, 0.3), rgba(246, 211, 130, 0.25));
+      border: 1px solid rgba(246, 211, 130, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h2 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--gold);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .music-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(246, 211, 130, 0.14);
+      border: 1px solid rgba(246, 211, 130, 0.35);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .music-pill.playing .eq-dot {
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .eq-dot {
+      width: 2.5px;
+      height: 5px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    .eq-dot:nth-child(2) { animation-delay: 0.2s; height: 9px; }
+    .eq-dot:nth-child(3) { animation-delay: 0.4s; height: 6px; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    .undo-btn {
+      position: relative;
+    }
+
+    .undo-btn.has-steps {
+      border-color: rgba(246, 211, 130, 0.65);
+      background: rgba(246, 211, 130, 0.16);
+      color: var(--gold);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--berry);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* 多视图导航标签页 */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      flex: 1;
+      min-width: 110px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(230, 72, 72, 0.28), rgba(246, 211, 130, 0.24));
+      color: #fff;
+      border: 1px solid rgba(246, 211, 130, 0.48);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    }
+
+    /* 视图切换动画 */
+    .view-panel {
+      display: none;
+      animation: viewFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-card {
+      padding: 22px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 圣诞进度条 */
+    .progress-banner {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(246, 211, 130, 0.14), rgba(95, 224, 183, 0.08));
+      border: 1px solid rgba(246, 211, 130, 0.28);
+      margin-bottom: 18px;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .progress-pct {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #e64848 0%, #f6d382 55%, #5fe0b7 100%);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 12px rgba(246, 211, 130, 0.5);
+    }
+
+    /* 快速新增待办表单 */
+    .add-task-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .add-row-main {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .add-row-main .input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .add-row-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    /* 筛选条 */
+    .filters-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+    }
+
+    .chip.active {
+      background: rgba(246, 211, 130, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .filter-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 320px;
+    }
+
+    .search-box .input {
+      padding-left: 36px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    /* 待办列表 */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 28, 21, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all var(--transition);
+    }
+
+    .task-item:hover {
+      border-color: rgba(246, 211, 130, 0.38);
+      background: rgba(14, 39, 30, 0.66);
+      transform: translateY(-1px);
+    }
+
+    .task-item.pinned {
+      border-color: rgba(246, 211, 130, 0.52);
+      box-shadow: inset 3px 0 0 var(--gold);
+    }
+
+    .task-item.completed {
+      opacity: 0.68;
+    }
+
+    .task-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--gold);
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #143226;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .task-item.completed .task-check {
+      background: linear-gradient(135deg, #5fe0b7, #f6d382);
+      border-color: transparent;
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-word;
+      margin-bottom: 5px;
+      line-height: 1.45;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      line-height: 1.45;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .tag-priority-high {
+      background: rgba(230, 72, 72, 0.25);
+      color: #ffc2c2;
+      border: 1px solid rgba(230, 72, 72, 0.4);
+    }
+
+    .tag-priority-medium {
+      background: rgba(246, 211, 130, 0.2);
+      color: var(--gold);
+      border: 1px solid rgba(246, 211, 130, 0.35);
+    }
+
+    .tag-priority-low {
+      background: rgba(95, 224, 183, 0.18);
+      color: var(--mint);
+      border: 1px solid rgba(95, 224, 183, 0.35);
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 42px 18px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .emoji {
+      font-size: 46px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    /* ============ 分类看板视图 ============ */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .cat-card {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 28, 21, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all var(--transition);
+    }
+
+    .cat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--glass-border-hover);
+    }
+
+    .cat-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cat-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .cat-preview-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      min-height: 54px;
+    }
+
+    .cat-preview-list li {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-add-box {
+      padding: 16px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .cat-add-box {
+        grid-template-columns: 1fr 1fr;
+      }
+      .cat-add-box .input-name {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* ============ 圣诞计时器视图 ============ */
+    .timer-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 0 6px;
+    }
+
+    .timer-mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pomo-sub-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .timer-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .timer-display {
+      font-size: 50px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 20px rgba(246, 211, 130, 0.35);
+    }
+
+    .timer-status-text {
+      font-size: 13px;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    .timer-custom-inputs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .timer-custom-inputs .input {
+      width: 82px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .timer-controls button {
+      min-width: 112px;
+      padding: 12px 22px;
+      font-size: 15px;
+    }
+
+    .timer-task-link {
+      width: 100%;
+      max-width: 460px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    /* ============ 成就与已完成视图 ============ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      background: rgba(9, 28, 21, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .stat-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 4px 0;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .ach-badge {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 28, 21, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      opacity: 0.5;
+      filter: grayscale(0.8);
+      transition: all var(--transition);
+    }
+
+    .ach-badge.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: rgba(246, 211, 130, 0.55);
+      background: linear-gradient(135deg, rgba(246, 211, 130, 0.16), rgba(230, 72, 72, 0.12));
+      box-shadow: 0 6px 20px rgba(246, 211, 130, 0.15);
+    }
+
+    .ach-badge .b-emoji {
+      font-size: 32px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .ach-badge h4 {
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .ach-badge p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ============ 设置视图 ============ */
+    .settings-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 28, 21, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .setting-info h4 {
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .setting-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-pill);
+      transition: var(--transition);
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: var(--transition);
+    }
+
+    .switch input:checked + .slider {
+      background: linear-gradient(135deg, #5fe0b7, #f6d382);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* 浮动音乐自动播放提示胶囊 */
+    .autoplay-hint {
+      position: fixed;
+      right: 18px;
+      bottom: 58px;
+      z-index: 40;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, rgba(230, 72, 72, 0.92), rgba(185, 43, 43, 0.92));
+      border: 1px solid rgba(246, 211, 130, 0.7);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(230, 72, 72, 0.45); }
+      50% { transform: scale(1.04); box-shadow: 0 10px 30px rgba(246, 211, 130, 0.65); }
+    }
+
+    /* Toast 提示 */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: 56px;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(92vw, 440px);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: rgba(11, 32, 24, 0.94);
+      border: 1px solid rgba(246, 211, 130, 0.55);
+      color: var(--text-main);
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.28s ease;
+    }
+
+    .toast-undo-link {
+      color: var(--gold);
+      font-weight: 700;
+      background: transparent;
+      text-decoration: underline;
+      font-size: 13px;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      padding: 22px;
+      background: rgba(11, 34, 26, 0.94);
+      border: 1px solid var(--glass-border-hover);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* 版权页脚（全局常驻） */
+    .site-footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 16px 10px 8px;
+      font-size: 12px;
+      color: rgba(255, 248, 234, 0.72);
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 10px 12px;
+      }
+      .panel-card {
+        padding: 16px;
+      }
+      .task-item {
+        flex-wrap: wrap;
+      }
+      .task-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+  </style>
 </head>
 <body>
-<div id="snow"></div>
-<div class="container">
+  <!-- 背景音乐：默认加载同目录 christmas.mp3（GitHub Pages 开箱即用） -->
+  <audio id="bgMusic" src="./christmas.mp3" loop autoplay preload="auto"></audio>
 
-  <div class="main-header">
-    <div class="tree-box" style="margin:0 auto;transform:scale(.7)">
-      <div class="star">★</div>
-      <div class="tree"></div>
-      <div class="tree t2"></div>
-      <div class="tree t3"></div>
-      <div class="trunk"></div>
-    </div>
-    <h1>我的待办清单</h1>
-    <div class="music-bar">
-      <audio id="bgm" loop preload="auto">
-        <source src="christmas.mp3" type="audio/mpeg">
-        你的浏览器不支持音频播放
-      </audio>
-      <button type="button" class="btn-gold" id="musicBtn">🎵 播放圣诞歌</button>
+  <!-- 固定全屏圣诞树与星空冬夜背景 -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="ground-snow"></div>
+    <div class="tree-wrapper">
+      <svg class="tree-svg" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="pineDark" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1e6b4f"/>
+            <stop offset="100%" stop-color="#0d3a2a"/>
+          </linearGradient>
+          <linearGradient id="pineMid" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#298761"/>
+            <stop offset="100%" stop-color="#124a35"/>
+          </linearGradient>
+          <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4e2c18"/>
+            <stop offset="50%" stop-color="#7c4728"/>
+            <stop offset="100%" stop-color="#3e2111"/>
+          </linearGradient>
+          <radialGradient id="starAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff6c2" stop-opacity="0.95"/>
+            <stop offset="45%" stop-color="#ffd15c" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#ffd15c" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- 树底柔光 -->
+        <ellipse cx="200" cy="468" rx="145" ry="26" fill="rgba(246, 211, 130, 0.14)"/>
+
+        <!-- 树干 -->
+        <rect x="176" y="405" width="48" height="62" rx="8" fill="url(#trunkGrad)"/>
+
+        <!-- 层层松枝 -->
+        <path d="M200 220 L78 415 Q200 442 322 415 Z" fill="url(#pineDark)"/>
+        <path d="M200 175 L96 348 Q200 374 304 348 Z" fill="url(#pineMid)"/>
+        <path d="M200 128 L116 280 Q200 302 284 280 Z" fill="url(#pineDark)"/>
+        <path d="M200 84 L138 212 Q200 230 262 212 Z" fill="url(#pineMid)"/>
+        <path d="M200 50 L158 148 Q200 162 242 148 Z" fill="url(#pineDark)"/>
+
+        <!-- 彩灯串曲线 -->
+        <path d="M168 128 Q205 148 234 125" fill="none" stroke="rgba(255,235,175,0.45)" stroke-width="2"/>
+        <path d="M144 195 Q200 224 258 190" fill="none" stroke="rgba(255,235,175,0.45)" stroke-width="2"/>
+        <path d="M122 266 Q200 304 282 260" fill="none" stroke="rgba(255,235,175,0.45)" stroke-width="2"/>
+        <path d="M102 336 Q200 382 302 330" fill="none" stroke="rgba(255,235,175,0.45)" stroke-width="2"/>
+        <path d="M84 404 Q200 452 318 398" fill="none" stroke="rgba(255,235,175,0.45)" stroke-width="2"/>
+
+        <!-- 呼吸闪烁彩灯 -->
+        <g>
+          <circle class="fairy-light" style="--ldur:1.8s;--ldelay:0.1s" cx="174" cy="132" r="4.5" fill="#ff5e5e"/>
+          <circle class="fairy-light" style="--ldur:2.2s;--ldelay:0.5s" cx="198" cy="138" r="4.5" fill="#ffe27a"/>
+          <circle class="fairy-light" style="--ldur:1.9s;--ldelay:0.9s" cx="222" cy="131" r="4.5" fill="#7cd4ff"/>
+
+          <circle class="fairy-light" style="--ldur:2.4s;--ldelay:0.2s" cx="152" cy="198" r="5" fill="#ffe27a"/>
+          <circle class="fairy-light" style="--ldur:1.7s;--ldelay:0.7s" cx="178" cy="208" r="5" fill="#ff5e5e"/>
+          <circle class="fairy-light" style="--ldur:2.1s;--ldelay:0.3s" cx="206" cy="211" r="5" fill="#fff4d1"/>
+          <circle class="fairy-light" style="--ldur:2.0s;--ldelay:1.0s" cx="234" cy="204" r="5" fill="#7cd4ff"/>
+          <circle class="fairy-light" style="--ldur:2.5s;--ldelay:0.4s" cx="252" cy="193" r="4.5" fill="#ff5e5e"/>
+
+          <circle class="fairy-light" style="--ldur:1.9s;--ldelay:0.4s" cx="132" cy="272" r="5.5" fill="#7cd4ff"/>
+          <circle class="fairy-light" style="--ldur:2.3s;--ldelay:0.8s" cx="164" cy="285" r="5.5" fill="#ffe27a"/>
+          <circle class="fairy-light" style="--ldur:1.8s;--ldelay:0.2s" cx="198" cy="291" r="5.5" fill="#ff5e5e"/>
+          <circle class="fairy-light" style="--ldur:2.6s;--ldelay:1.1s" cx="234" cy="284" r="5.5" fill="#fff4d1"/>
+          <circle class="fairy-light" style="--ldur:2.0s;--ldelay:0.6s" cx="268" cy="269" r="5.5" fill="#ffe27a"/>
+
+          <circle class="fairy-light" style="--ldur:2.2s;--ldelay:0.3s" cx="114" cy="342" r="6" fill="#ff5e5e"/>
+          <circle class="fairy-light" style="--ldur:1.7s;--ldelay:0.9s" cx="148" cy="356" r="6" fill="#fff4d1"/>
+          <circle class="fairy-light" style="--ldur:2.4s;--ldelay:0.1s" cx="188" cy="364" r="6" fill="#7cd4ff"/>
+          <circle class="fairy-light" style="--ldur:2.0s;--ldelay:0.7s" cx="228" cy="360" r="6" fill="#ffe27a"/>
+          <circle class="fairy-light" style="--ldur:1.9s;--ldelay:0.5s" cx="264" cy="348" r="6" fill="#ff5e5e"/>
+          <circle class="fairy-light" style="--ldur:2.5s;--ldelay:1.2s" cx="292" cy="335" r="5.5" fill="#7cd4ff"/>
+
+          <circle class="fairy-light" style="--ldur:2.1s;--ldelay:0.4s" cx="102" cy="410" r="6" fill="#ffe27a"/>
+          <circle class="fairy-light" style="--ldur:1.8s;--ldelay:1.0s" cx="142" cy="424" r="6" fill="#ff5e5e"/>
+          <circle class="fairy-light" style="--ldur:2.3s;--ldelay:0.2s" cx="186" cy="432" r="6" fill="#fff4d1"/>
+          <circle class="fairy-light" style="--ldur:2.0s;--ldelay:0.8s" cx="232" cy="428" r="6" fill="#7cd4ff"/>
+          <circle class="fairy-light" style="--ldur:2.4s;--ldelay:0.5s" cx="276" cy="418" r="6" fill="#ffe27a"/>
+          <circle class="fairy-light" style="--ldur:1.9s;--ldelay:1.1s" cx="308" cy="404" r="5.5" fill="#ff5e5e"/>
+        </g>
+
+        <!-- 圣诞球装饰 -->
+        <circle cx="186" cy="176" r="8" fill="#e64848"/>
+        <circle cx="222" cy="168" r="7" fill="#f6d382"/>
+        <circle cx="164" cy="248" r="9" fill="#f6d382"/>
+        <circle cx="238" cy="244" r="9" fill="#5fe0b7"/>
+        <circle cx="144" cy="316" r="10" fill="#e64848"/>
+        <circle cx="204" cy="322" r="9" fill="#f6d382"/>
+        <circle cx="256" cy="310" r="10" fill="#7cc4ff"/>
+        <circle cx="128" cy="388" r="10" fill="#f6d382"/>
+        <circle cx="208" cy="396" r="11" fill="#e64848"/>
+        <circle cx="274" cy="384" r="10" fill="#5fe0b7"/>
+
+        <!-- 拐杖糖 -->
+        <path d="M162 232 q0 -14 10 -14 q8 0 8 10 v20" fill="none" stroke="#fff9eb" stroke-width="5" stroke-linecap="round"/>
+        <path d="M162 232 q0 -14 10 -14 q8 0 8 10 v20" fill="none" stroke="#e64848" stroke-width="5" stroke-dasharray="5 5" stroke-linecap="round"/>
+        <path d="M250 370 q0 -14 -10 -14 q-8 0 -8 10 v22" fill="none" stroke="#fff9eb" stroke-width="5" stroke-linecap="round"/>
+        <path d="M250 370 q0 -14 -10 -14 q-8 0 -8 10 v22" fill="none" stroke="#e64848" stroke-width="5" stroke-dasharray="5 5" stroke-linecap="round"/>
+
+        <!-- 树下礼盒 -->
+        <g transform="translate(108,428)">
+          <rect width="46" height="38" rx="6" fill="#d93838"/>
+          <rect x="19" width="8" height="38" fill="#f6d382"/>
+          <rect y="15" width="46" height="7" fill="#f6d382"/>
+          <path d="M23 0 C12 -12 4 -2 23 0 C42 -2 34 -12 23 0 Z" fill="#ffe08a"/>
+        </g>
+        <g transform="translate(244,434)">
+          <rect width="42" height="34" rx="6" fill="#2d9d78"/>
+          <rect x="17" width="8" height="34" fill="#ffe6a3"/>
+          <rect y="13" width="42" height="7" fill="#ffe6a3"/>
+          <path d="M21 0 C11 -10 5 -2 21 0 C37 -2 31 -10 21 0 Z" fill="#ff7373"/>
+        </g>
+        <g transform="translate(212,442)">
+          <rect width="34" height="28" rx="5" fill="#e8b24c"/>
+          <rect x="14" width="6" height="28" fill="#e64848"/>
+          <rect y="11" width="34" height="6" fill="#e64848"/>
+        </g>
+
+        <!-- 顶部发光五角星 -->
+        <g class="tree-star-glow">
+          <circle cx="200" cy="44" r="34" fill="url(#starAura)"/>
+          <polygon points="200,16 208,36 230,37 213,50 218,71 200,59 182,71 187,50 170,37 192,36" fill="#ffe178" stroke="#fff9d6" stroke-width="1.5"/>
+        </g>
+      </svg>
     </div>
   </div>
 
-  <div class="main-content">
-    <div class="card">
-      <div class="form-group">
-        <label>新增待办</label>
-        <input id="todoInput" placeholder="写下你的待办事项">
+  <!-- 雪花动画与礼花粒子画布 -->
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- ============ 未登录：独立登录 / 注册视图 ============ -->
+    <section id="authView" class="auth-view">
+      <div class="glass-card auth-card">
+        <div class="auth-brand">
+          <div class="auth-badge">❄️ 2026 圣诞特别版 · 暖心待办</div>
+          <h1>🎄 圣诞愿望清单</h1>
+          <p>在飘雪与圣诞树灯下，温柔完成每一件小事</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login">🎄 登录</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">🎁 注册</button>
+        </div>
+
+        <div id="authError" class="form-error"></div>
+
+        <!-- 登录表单 -->
+        <form id="loginForm" autocomplete="on">
+          <div class="form-group">
+            <label class="form-label">用户名</label>
+            <input type="text" id="loginUsername" class="input" placeholder="请输入用户名" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">密码</label>
+            <div class="password-wrap">
+              <input type="password" id="loginPassword" class="input" placeholder="请输入密码" required />
+              <button type="button" class="pwd-toggle" data-toggle-pwd="loginPassword" title="显示/隐藏密码">👁️</button>
+            </div>
+          </div>
+          <div class="form-row-between">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="rememberUsername" checked />
+              记住用户名
+            </label>
+            <span style="color: var(--gold);">数据本地独立保存</span>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%; padding:12px;">✨ 进入我的圣诞清单</button>
+        </form>
+
+        <!-- 注册表单 -->
+        <form id="registerForm" class="hidden" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label">用户名（用于登录）</label>
+            <input type="text" id="regUsername" class="input" placeholder="例如：santa2026" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">圣诞昵称</label>
+            <input type="text" id="regNickname" class="input" placeholder="例如：驯鹿小助手" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">密码（至少 4 位）</label>
+            <div class="password-wrap">
+              <input type="password" id="regPassword" class="input" placeholder="设置登录密码" required />
+              <button type="button" class="pwd-toggle" data-toggle-pwd="regPassword" title="显示/隐藏密码">👁️</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">确认密码</label>
+            <div class="password-wrap">
+              <input type="password" id="regConfirm" class="input" placeholder="再次输入密码" required />
+              <button type="button" class="pwd-toggle" data-toggle-pwd="regConfirm" title="显示/隐藏密码">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-gold" style="width:100%; padding:12px;">🎁 创建账号并开启旅程</button>
+        </form>
+
+        <div class="auth-divider">或直接体验</div>
+        <button type="button" id="guestEnterBtn" class="btn-ghost" style="width:100%; padding:11px;">🦌 体验游客进入</button>
+      </div>
+    </section>
+
+    <!-- ============ 已登录：多视图主应用 ============ -->
+    <main id="mainApp" class="main-app hidden">
+      <!-- 顶部栏 -->
+      <header class="topbar">
+        <div class="brand-mini">
+          <div class="brand-logo">🎄</div>
+          <div class="brand-text">
+            <h2>圣诞愿望清单</h2>
+            <span id="userGreeting">欢迎回来，圣诞朋友</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="topMusicToggle" class="music-pill" title="播放/暂停圣诞音乐">
+            <span class="eq-bars" aria-hidden="true">
+              <span class="eq-dot"></span><span class="eq-dot"></span><span class="eq-dot"></span>
+            </span>
+            <span id="topMusicLabel">圣诞音乐</span>
+          </button>
+
+          <button type="button" id="undoBtn" class="btn-ghost undo-btn" title="撤回上一步 (Ctrl+Z / Cmd+Z)" disabled>
+            ↩ 撤回 <span id="undoCount" class="badge-count hidden">0</span>
+          </button>
+
+          <button type="button" id="logoutBtn" class="btn-ghost">🚪 退出</button>
+        </div>
+      </header>
+
+      <!-- 多视图切换导航 -->
+      <nav class="nav-tabs" aria-label="主导航">
+        <button type="button" class="nav-tab active" data-view="tasks">🏠 今日待办</button>
+        <button type="button" class="nav-tab" data-view="categories">🗂️ 分类看板</button>
+        <button type="button" class="nav-tab" data-view="timer">⏱️ 圣诞计时器</button>
+        <button type="button" class="nav-tab" data-view="history">✨ 成就与已完成</button>
+        <button type="button" class="nav-tab" data-view="settings">⚙️ 音效与设置</button>
+      </nav>
+
+      <!-- 视图 1：今日待办 -->
+      <section id="view-tasks" class="view-panel active">
+        <div class="glass-card panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">🏠 今日待办</h3>
+              <p class="panel-subtitle">把今天想完成的心愿一件件放进礼物袋里吧</p>
+            </div>
+            <span id="taskSummaryPill" class="tag" style="padding:6px 12px; font-size:12px;">共 0 项</span>
+          </div>
+
+          <div class="progress-banner">
+            <div class="progress-top">
+              <span id="progressMsg">🦌 驯鹿正在准备出发，先添加或完成一个任务吧！</span>
+              <span class="progress-pct" id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <form id="addTaskForm" class="glass-sub add-task-form">
+            <div class="add-row-main">
+              <input type="text" id="newTaskTitle" class="input" placeholder="写下新的圣诞待办，例如：买热红酒香料..." required />
+              <button type="submit" class="btn-primary">➕ 添加待办</button>
+            </div>
+            <div class="add-row-meta">
+              <select id="newTaskCat" class="select" aria-label="选择分类"></select>
+              <select id="newTaskPriority" class="select" aria-label="选择优先级">
+                <option value="medium">⭐ 普通优先级</option>
+                <option value="high">🔥 紧急优先</option>
+                <option value="low">🍀 轻松小事</option>
+              </select>
+              <input type="text" id="newTaskNote" class="input" placeholder="备注或截止时间（可选）" />
+            </div>
+          </form>
+
+          <div class="filters-bar">
+            <div class="chip-row" id="catFilterChips"></div>
+            <div class="filter-tools">
+              <div class="chip-row" id="statusFilterChips">
+                <button type="button" class="chip active" data-status="all">全部</button>
+                <button type="button" class="chip" data-status="active">进行中</button>
+                <button type="button" class="chip" data-status="completed">已完成</button>
+              </div>
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="taskSearchInput" class="input" placeholder="搜索待办关键词..." />
+              </div>
+            </div>
+          </div>
+
+          <div id="taskList" class="task-list"></div>
+        </div>
+      </section>
+
+      <!-- 视图 2：分类看板 -->
+      <section id="view-categories" class="view-panel">
+        <div class="glass-card panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">🗂️ 分类看板</h3>
+              <p class="panel-subtitle">按主题整理任务，也可以新增属于你的节日分类</p>
+            </div>
+          </div>
+
+          <form id="addCatForm" class="glass-sub cat-add-box">
+            <input type="text" id="newCatName" class="input input-name" placeholder="新分类名称，例如：跨年旅行" required />
+            <input type="text" id="newCatEmoji" class="input" value="🎀" maxlength="4" style="width:74px; text-align:center;" title="Emoji 图标" />
+            <input type="color" id="newCatColor" value="#f6d382" style="width:48px; height:42px; border:none; border-radius:10px; background:transparent; cursor:pointer;" title="选择主题色" />
+            <button type="submit" class="btn-gold">➕ 新增分类</button>
+          </form>
+
+          <div id="catGrid" class="cat-grid"></div>
+        </div>
+      </section>
+
+      <!-- 视图 3：圣诞计时器 -->
+      <section id="view-timer" class="view-panel">
+        <div class="glass-card panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">⏱️ 圣诞计时器</h3>
+              <p class="panel-subtitle">独立安静的专注空间，伴随温暖雪花完成每一段专注</p>
+            </div>
+            <span class="tag" id="focusTotalTag">累计专注：0 分钟</span>
+          </div>
+
+          <div class="timer-layout">
+            <div class="timer-mode-tabs">
+              <button type="button" class="chip active" data-timer-mode="pomodoro">🍅 番茄专注</button>
+              <button type="button" class="chip" data-timer-mode="custom">⏳ 自定义倒计时</button>
+              <button type="button" class="chip" data-timer-mode="stopwatch">⏱️ 正计时秒表</button>
+            </div>
+
+            <div class="pomo-sub-tabs" id="pomoSubTabs">
+              <button type="button" class="chip active" data-pomo-min="25">专注 25m</button>
+              <button type="button" class="chip" data-pomo-min="5">短休 5m</button>
+              <button type="button" class="chip" data-pomo-min="15">长休 15m</button>
+            </div>
+
+            <div class="timer-custom-inputs hidden" id="customTimerInputs">
+              <input type="number" id="customMin" class="input" min="0" max="180" value="10" aria-label="分钟" />
+              <span>分</span>
+              <input type="number" id="customSec" class="input" min="0" max="59" value="0" aria-label="秒" />
+              <span>秒</span>
+              <button type="button" id="applyCustomTimer" class="btn-ghost">应用</button>
+            </div>
+
+            <div class="timer-ring-wrap">
+              <svg class="timer-svg" viewBox="0 0 220 220">
+                <defs>
+                  <linearGradient id="wreathGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#e64848"/>
+                    <stop offset="50%" stop-color="#f6d382"/>
+                    <stop offset="100%" stop-color="#5fe0b7"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="110" cy="110" r="94" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14"/>
+                <circle id="timerProgressCircle" cx="110" cy="110" r="94" fill="none" stroke="url(#wreathGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="590.62" stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-center">
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="timer-status-text" id="timerStatusText">准备开始圣诞专注</div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button type="button" id="timerStartBtn" class="btn-primary">▶️ 开始</button>
+              <button type="button" id="timerResetBtn" class="btn-ghost">🔄 重置</button>
+            </div>
+
+            <div class="glass-sub timer-task-link">
+              <label class="form-label" style="margin-bottom:8px;">🎯 当前关联待办任务</label>
+              <select id="timerTaskSelect" class="select"></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 4：成就与已完成 -->
+      <section id="view-history" class="view-panel">
+        <div class="glass-card panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">✨ 成就与已完成</h3>
+              <p class="panel-subtitle">记录你在这个圣诞季完成的每一份努力</p>
+            </div>
+            <button type="button" id="clearCompletedBtn" class="btn-ghost">🧹 清空已完成</button>
+          </div>
+
+          <div class="stats-grid" id="historyStats"></div>
+
+          <h4 style="margin-bottom:10px; font-size:15px; color:var(--gold);">🏅 圣诞小徽章</h4>
+          <div class="badges-grid" id="badgesGrid"></div>
+
+          <h4 style="margin-bottom:10px; font-size:15px; color:var(--gold);">📜 已完成时间线</h4>
+          <div id="completedTimeline" class="task-list"></div>
+        </div>
+      </section>
+
+      <!-- 视图 5：音效与设置 -->
+      <section id="view-settings" class="view-panel">
+        <div class="glass-card panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">⚙️ 音效与设置</h3>
+              <p class="panel-subtitle">自由配置你的圣诞音乐、音效与数据管理</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>🎵 背景音乐开关</h4>
+                <p id="bgMusicStatusText">默认加载 ./christmas.mp3（与 index.html 同目录即可自动播放）</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingBgMusic" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>🎼 八音盒版《We Wish You a Merry Christmas》</h4>
+                <p>若本地预览暂无 christmas.mp3 文件，可开启内置 Web Audio 圣诞旋律体验</p>
+              </div>
+              <button type="button" id="musicBoxToggleBtn" class="btn-gold">🎵 试听八音盒</button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>🔔 交互音效开关</h4>
+                <p>新增待办雪橇铃、勾选完成圣诞和弦、撤回提示音、计时结束钟声</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingSfx" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>🔊 音量控制</h4>
+                <p>调整背景音乐与交互音效的整体音量</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; min-width:180px;">
+                <input type="range" id="settingVolume" min="0" max="100" value="65" style="flex:1; accent-color:#f6d382;" />
+                <span id="volumeVal" style="font-size:13px; color:var(--gold); width:38px;">65%</span>
+              </div>
+            </div>
+
+            <div class="setting-row" style="flex-direction:column; align-items:stretch;">
+              <div class="setting-info">
+                <h4>📂 自定义背景音乐路径 / URL</h4>
+                <p>默认 <code>./christmas.mp3</code>，也可填写你在 GitHub Pages 或其他位置的直链</p>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="text" id="settingMusicUrl" class="input" style="flex:1; min-width:200px;" placeholder="./christmas.mp3" />
+                <button type="button" id="saveMusicUrlBtn" class="btn-primary">保存并加载</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>🎁 重置演示数据</h4>
+                <p>恢复当前账号的默认圣诞待办与分类（可立即撤回）</p>
+              </div>
+              <button type="button" id="resetDemoBtn" class="btn-ghost">🔄 重置演示数据</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 自动播放被拦截时的浮动提示胶囊 -->
+  <button type="button" id="autoplayHintBtn" class="autoplay-hint hidden">
+    🎵 点击任意处播放圣诞音乐
+  </button>
+
+  <!-- Toast 容器 -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- 编辑任务弹窗 -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>✏️ 编辑待办事项</h3>
+        <button type="button" class="icon-btn" id="closeEditModal">✕</button>
       </div>
       <div class="form-group">
-        <label>选择分类</label>
-        <select id="catSelect">
-          <option value="工作">工作</option>
-          <option value="生活">生活</option>
-          <option value="购物">购物</option>
-          <option value="学习">学习</option>
-          <option value="节日">节日</option>
+        <label class="form-label">任务内容</label>
+        <input type="text" id="editTaskTitle" class="input" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">分类</label>
+        <select id="editTaskCat" class="select"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">优先级</label>
+        <select id="editTaskPriority" class="select">
+          <option value="high">🔥 紧急优先</option>
+          <option value="medium">⭐ 普通优先级</option>
+          <option value="low">🍀 轻松小事</option>
         </select>
       </div>
-      <div class="btn-row">
-        <button type="button" class="btn-green" onclick="addTodo()">添加</button>
-        <button type="button" class="btn-blue" onclick="undo()">← 撤回</button>
+      <div class="form-group">
+        <label class="form-label">备注 / 截止时间</label>
+        <input type="text" id="editTaskNote" class="input" placeholder="可选" />
       </div>
-      <div class="category-filter" id="catFilter">
-        <span class="category-tag active" data-cat="全部">全部</span>
-        <span class="category-tag" data-cat="工作">工作</span>
-        <span class="category-tag" data-cat="生活">生活</span>
-        <span class="category-tag" data-cat="购物">购物</span>
-        <span class="category-tag" data-cat="学习">学习</span>
-        <span class="category-tag" data-cat="节日">节日</span>
-      </div>
-      <div id="todoListWrap"></div>
-    </div>
-
-    <div class="card timer-box">
-      <h2>专注计时器</h2>
-      <div class="timer-display" id="timerText">00:00</div>
-      <div class="timer-buttons">
-        <button type="button" class="btn-gold" onclick="setTimer(5)">5 分钟</button>
-        <button type="button" class="btn-gold" onclick="setTimer(15)">15 分钟</button>
-        <button type="button" class="btn-gold" onclick="setTimer(25)">25 分钟</button>
-        <button type="button" class="btn-green" onclick="startTimer()">开始</button>
-        <button type="button" class="btn-blue" onclick="pauseTimer()">暂停</button>
-        <button type="button" class="btn-red" onclick="resetTimer()">重置</button>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="cancelEditBtn">取消</button>
+        <button type="button" class="btn-primary" id="saveEditBtn">保存修改</button>
       </div>
     </div>
   </div>
 
-</div>
-<footer>此 todolist ©2026 归 ab server 所有</footer>
+  <!-- 计时器结束提示弹窗 -->
+  <div id="timerDoneModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:52px; margin-bottom:10px;">🎅🔔</div>
+      <h3 style="margin-bottom:8px; color:var(--gold);">圣诞专注时间到啦！</h3>
+      <p id="timerDoneMsg" style="font-size:14px; color:var(--text-muted); margin-bottom:18px;">干得漂亮！喝杯热可可休息一下吧。</p>
+      <button type="button" class="btn-gold" id="closeTimerDoneBtn" style="width:100%;">✨ 开心收下</button>
+    </div>
+  </div>
 
-<script>
-// 雪花
-(function(){
-  const snowWrap = document.getElementById('snow');
-  for(let i=0;i<60;i++){
-    let s = document.createElement('div');
-    s.className = 'snowflake';
-    s.innerText = '*';
-    s.style.left = Math.random()*100 + '%';
-    s.style.animationDuration = (Math.random()*5 + 3)+'s';
-    s.style.animationDelay = Math.random()*4+'s';
-    snowWrap.appendChild(s);
-  }
-})();
+  <!-- 版权页脚（全局精确文案） -->
+  <footer class="site-footer">此todolist ©️2026 归 ab server所有</footer>
 
-// 音乐
-const bgm = document.getElementById('bgm');
-const musicBtn = document.getElementById('musicBtn');
-musicBtn.addEventListener('click', function(){
-  if(bgm.paused){
-    bgm.play().catch(function(e){
-      if(e.name === 'AbortError') return; // 忽略被中断的报错
-      alert('音频播放失败：' + e.message);
-    });
-    musicBtn.innerText = '⏸ 暂停圣诞歌';
-  }else{
-    bgm.pause();
-    musicBtn.innerText = '🎵 播放圣诞歌';
-  }
-});
+  <script>
+    (() => {
+      "use strict";
 
-// 数据
-let historyStack = [];
-let filterCat = '全部';
-let timerSec = 0;
-let timerRun = null;
+      /* ================= 工具函数 ================= */
+      const STORAGE_USERS = "xmas_todo_users_v1";
+      const STORAGE_CURRENT = "xmas_todo_current_v1";
+      const STORAGE_REMEMBER = "xmas_todo_remember_v1";
+      const STORAGE_DATA_PREFIX = "xmas_todo_data_v1_";
+      const MAX_UNDO = 30;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 94;
 
-function getTodo(){
-  try{ return JSON.parse(localStorage.getItem('todo_list') || '[]'); }
-  catch(e){ return []; }
-}
-function saveTodo(list){
-  localStorage.setItem('todo_list', JSON.stringify(list));
-}
+      const escapeHTML = (str = "") =>
+        String(str).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[m]));
 
-function pushHistory(){
-  historyStack.push(JSON.stringify(getTodo()));
-  if(historyStack.length > 50) historyStack.shift();
-}
-function undo(){
-  if(historyStack.length === 0){ alert('没有可撤回操作'); return; }
-  const prev = historyStack.pop();
-  saveTodo(JSON.parse(prev));
-  renderTodo();
-}
-function addTodo(){
-  const text = document.getElementById('todoInput').value.trim();
-  const cat = document.getElementById('catSelect').value;
-  if(!text){ alert('请输入待办内容'); return; }
-  pushHistory();
-  const list = getTodo();
-  list.push({id: Date.now(), text: text, cat: cat, done: false});
-  saveTodo(list);
-  document.getElementById('todoInput').value = '';
-  renderTodo();
-}
-function toggleDone(id){
-  pushHistory();
-  const list = getTodo();
-  const item = list.find(function(x){ return x.id == id; });
-  if(item) item.done = !item.done;
-  saveTodo(list);
-  renderTodo();
-}
-function renderTodo(){
-  const list = getTodo();
-  const wrap = document.getElementById('todoListWrap');
-  wrap.innerHTML = '';
-  const showList = filterCat === '全部' ? list : list.filter(function(x){ return x.cat === filterCat; });
-  showList.forEach(function(item){
-    const div = document.createElement('div');
-    div.className = 'todo-item ' + (item.done ? 'done' : '');
-    div.innerHTML = '<div class="todo-left"><input type="checkbox" ' + (item.done ? 'checked' : '') + ' onchange="toggleDone(' + item.id + ')"><span class="todo-text">' + item.text + ' <small>[' + item.cat + ']</small></span></div>';
-    wrap.appendChild(div);
-  });
-}
+      const uid = () => "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
 
-document.querySelectorAll('.category-tag').forEach(function(tag){
-  tag.addEventListener('click', function(){
-    document.querySelectorAll('.category-tag').forEach(function(t){ t.classList.remove('active'); });
-    tag.classList.add('active');
-    filterCat = tag.dataset.cat;
-    renderTodo();
-  });
-});
+      const formatTime = (sec) => {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      };
 
-// 计时器
-function setTimer(min){ timerSec = min * 60; updateTimerText(); }
-function updateTimerText(){
-  const m = Math.floor(timerSec / 60);
-  const s = timerSec % 60;
-  document.getElementById('timerText').innerText =
-    String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-}
-function startTimer(){
-  if(timerRun) return;
-  timerRun = setInterval(function(){
-    timerSec--;
-    updateTimerText();
-    if(timerSec <= 0){
-      clearInterval(timerRun);
-      timerRun = null;
-      alert('时间到！圣诞铃铛响啦');
-    }
-  }, 1000);
-}
-function pauseTimer(){ clearInterval(timerRun); timerRun = null; }
-function resetTimer(){ pauseTimer(); timerSec = 0; updateTimerText(); }
+      const clone = (obj) => JSON.parse(JSON.stringify(obj));
 
-renderTodo();
-</script>
+      const loadJSON = (key, fallback) => {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      };
+
+      const saveJSON = (key, value) => {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // 忽略存储空间异常
+        }
+      };
+
+      /* ================= 默认数据 ================= */
+      const DEFAULT_CATEGORIES = [
+        { id: "cat_gift", name: "礼物采购", emoji: "🎁", color: "#e64848", builtin: true },
+        { id: "cat_work", name: "工作学习", emoji: "💼", color: "#7cc4ff", builtin: true },
+        { id: "cat_party", name: "圣诞派对", emoji: "🎉", color: "#f6d382", builtin: true },
+        { id: "cat_life", name: "日常生活", emoji: "🍪", color: "#5fe0b7", builtin: true }
+      ];
+
+      const createDefaultData = () => ({
+        categories: clone(DEFAULT_CATEGORIES),
+        tasks: [
+          {
+            id: uid(),
+            title: "选购圣诞交换礼物与包装纸",
+            categoryId: "cat_gift",
+            priority: "high",
+            note: "预算 100 元以内，记得写贺卡",
+            completed: false,
+            pinned: true,
+            createdAt: Date.now() - 3600000,
+            completedAt: null
+          },
+          {
+            id: uid(),
+            title: "用圣诞计时器专注学习 25 分钟",
+            categoryId: "cat_work",
+            priority: "medium",
+            note: "点击右侧 🎯 按钮可直接跳到计时器",
+            completed: false,
+            pinned: false,
+            createdAt: Date.now() - 3000000,
+            completedAt: null
+          },
+          {
+            id: uid(),
+            title: "准备热红酒与姜饼人曲奇",
+            categoryId: "cat_party",
+            priority: "medium",
+            note: "今晚派对 19:30 开始",
+            completed: false,
+            pinned: false,
+            createdAt: Date.now() - 2400000,
+            completedAt: null
+          },
+          {
+            id: uid(),
+            title: "给家里的小圣诞树挂上彩灯",
+            categoryId: "cat_life",
+            priority: "low",
+            note: "完成可点亮暖光！",
+            completed: true,
+            pinned: false,
+            createdAt: Date.now() - 7200000,
+            completedAt: Date.now() - 1800000
+          }
+        ],
+        focusMinutes: 25,
+        completedCountTotal: 1,
+        settings: {
+          bgMusicEnabled: true,
+          sfxEnabled: true,
+          volume: 0.65,
+          musicUrl: "./christmas.mp3"
+        }
+      });
+
+      /* ================= 状态 ================= */
+      let currentUser = null;
+      let state = createDefaultData();
+      let undoStack = [];
+      let activeView = "tasks";
+      let filterCategory = "all";
+      let filterStatus = "all";
+      let searchQuery = "";
+      let editingTaskId = null;
+
+      /* ================= 音频系统（christmas.mp3 + Web Audio API 圣诞音效/八音盒） ================= */
+      const bgMusic = document.getElementById("bgMusic");
+      let audioCtx = null;
+      let bgMusicError = false;
+      let musicBoxTimer = null;
+      let musicBoxPlaying = false;
+      let autoplayPending = false;
+
+      const ensureAudioCtx = () => {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      };
+
+      const playTone = (freq, startOffset, duration, type = "triangle", gainPeak = 0.14) => {
+        if (!state.settings.sfxEnabled) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak * state.settings.volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      };
+
+      const sfx = {
+        add() {
+          // 清脆雪橇铃叮咚声
+          playTone(1046.5, 0, 0.18, "sine", 0.16);
+          playTone(1318.5, 0.09, 0.24, "sine", 0.14);
+        },
+        complete() {
+          // 《We Wish You a Merry Christmas》欢快短乐句
+          const notes = [
+            [392.0, 0, 0.16],
+            [523.25, 0.14, 0.16],
+            [523.25, 0.28, 0.1],
+            [587.33, 0.37, 0.1],
+            [523.25, 0.46, 0.1],
+            [493.88, 0.55, 0.1],
+            [440.0, 0.64, 0.28]
+          ];
+          notes.forEach(([f, t, d]) => playTone(f, t, d, "triangle", 0.15));
+        },
+        undo() {
+          // 轻柔反向滑音
+          playTone(620, 0, 0.12, "sine", 0.12);
+          playTone(440, 0.09, 0.18, "sine", 0.12);
+        },
+        timerDone() {
+          // 圣诞钟声旋律
+          const melody = [
+            [659.25, 0, 0.2], [659.25, 0.2, 0.2], [659.25, 0.4, 0.36],
+            [659.25, 0.78, 0.2], [659.25, 0.98, 0.2], [659.25, 1.18, 0.36],
+            [659.25, 1.56, 0.2], [783.99, 1.76, 0.2], [523.25, 1.96, 0.24],
+            [587.33, 2.2, 0.2], [659.25, 2.4, 0.55]
+          ];
+          melody.forEach(([f, t, d]) => playTone(f, t, d, "sine", 0.16));
+        }
+      };
+
+      // 内置八音盒版《We Wish You a Merry Christmas》
+      const MERRY_NOTES = [
+        [392, 0.36], [523, 0.36], [523, 0.18], [587, 0.18], [523, 0.18], [494, 0.18],
+        [440, 0.36], [440, 0.36], [440, 0.36], [587, 0.36], [587, 0.18], [659, 0.18],
+        [587, 0.18], [523, 0.18], [494, 0.36], [392, 0.36], [392, 0.36], [659, 0.36],
+        [659, 0.18], [698, 0.18], [659, 0.18], [587, 0.18], [523, 0.36], [440, 0.36],
+        [392, 0.18], [392, 0.18], [440, 0.36], [587, 0.36], [494, 0.36], [523, 0.68]
+      ];
+
+      const stopMusicBox = () => {
+        musicBoxPlaying = false;
+        if (musicBoxTimer) {
+          clearTimeout(musicBoxTimer);
+          musicBoxTimer = null;
+        }
+        updateMusicUI();
+      };
+
+      const startMusicBox = () => {
+        stopMusicBox();
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        musicBoxPlaying = true;
+        let idx = 0;
+        const step = () => {
+          if (!musicBoxPlaying) return;
+          const [freq, dur] = MERRY_NOTES[idx];
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.14 * state.settings.volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.15);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur * 1.2);
+          idx = (idx + 1) % MERRY_NOTES.length;
+          musicBoxTimer = setTimeout(step, dur * 1000);
+        };
+        step();
+        updateMusicUI();
+      };
+
+      const updateMusicUI = () => {
+        const pill = document.getElementById("topMusicToggle");
+        const label = document.getElementById("topMusicLabel");
+        const hintBtn = document.getElementById("autoplayHintBtn");
+        const statusText = document.getElementById("bgMusicStatusText");
+        const mbBtn = document.getElementById("musicBoxToggleBtn");
+
+        const isPlaying = (!bgMusic.paused && !bgMusicError) || musicBoxPlaying;
+        pill.classList.toggle("playing", isPlaying);
+        if (musicBoxPlaying) {
+          label.textContent = "八音盒播放中";
+        } else if (!bgMusic.paused && !bgMusicError) {
+          label.textContent = "音乐播放中";
+        } else if (bgMusicError) {
+          label.textContent = "播放八音盒";
+        } else {
+          label.textContent = "圣诞音乐";
+        }
+
+        hintBtn.classList.toggle("hidden", !autoplayPending || isPlaying);
+        mbBtn.textContent = musicBoxPlaying ? "⏸ 停止八音盒" : "🎵 试听八音盒";
+
+        if (bgMusicError) {
+          statusText.textContent = "未检测到 christmas.mp3（本地预览正常），可点击右侧试听内置八音盒版";
+        } else {
+          statusText.textContent = `当前音频路径：${state.settings.musicUrl || "./christmas.mp3"}`;
+        }
+      };
+
+      const tryPlayBgMusic = () => {
+        if (!state.settings.bgMusicEnabled) return;
+        bgMusic.volume = state.settings.volume;
+        const p = bgMusic.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            autoplayPending = false;
+            bgMusicError = false;
+            updateMusicUI();
+          }).catch((err) => {
+            if (err && err.name === "NotAllowedError") {
+              autoplayPending = true;
+            }
+            updateMusicUI();
+          });
+        }
+      };
+
+      bgMusic.addEventListener("error", () => {
+        bgMusicError = true;
+        autoplayPending = false;
+        updateMusicUI();
+      });
+
+      bgMusic.addEventListener("canplay", () => {
+        bgMusicError = false;
+        updateMusicUI();
+      });
+
+      bgMusic.addEventListener("play", updateMusicUI);
+      bgMusic.addEventListener("pause", updateMusicUI);
+
+      // 页面加载立即尝试播放 christmas.mp3，并在首次交互时补触发
+      window.addEventListener("load", () => {
+        tryPlayBgMusic();
+      });
+
+      const onFirstGesture = () => {
+        ensureAudioCtx();
+        if (autoplayPending && state.settings.bgMusicEnabled && !bgMusicError) {
+          tryPlayBgMusic();
+        }
+        window.removeEventListener("pointerdown", onFirstGesture);
+        window.removeEventListener("keydown", onFirstGesture);
+      };
+      window.addEventListener("pointerdown", onFirstGesture, { once: false });
+      window.addEventListener("keydown", onFirstGesture, { once: false });
+
+      /* ================= Toast 提示 ================= */
+      const showToast = (msg, withUndo = false) => {
+        const box = document.getElementById("toastContainer");
+        const el = document.createElement("div");
+        el.className = "toast";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        el.appendChild(span);
+        if (withUndo && undoStack.length > 0) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-link";
+          btn.textContent = "撤回";
+          btn.onclick = () => {
+            performUndo();
+            el.remove();
+          };
+          el.appendChild(btn);
+        }
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      };
+
+      /* ================= 撤回栈（Undo Stack） ================= */
+      const pushUndo = (label) => {
+        undoStack.push({
+          label,
+          snapshot: clone({
+            categories: state.categories,
+            tasks: state.tasks,
+            completedCountTotal: state.completedCountTotal
+          })
+        });
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+        updateUndoUI();
+      };
+
+      const updateUndoUI = () => {
+        const btn = document.getElementById("undoBtn");
+        const count = document.getElementById("undoCount");
+        btn.disabled = undoStack.length === 0;
+        btn.classList.toggle("has-steps", undoStack.length > 0);
+        count.textContent = undoStack.length;
+        count.classList.toggle("hidden", undoStack.length === 0);
+      };
+
+      const performUndo = () => {
+        if (undoStack.length === 0) return;
+        const last = undoStack.pop();
+        state.categories = last.snapshot.categories;
+        state.tasks = last.snapshot.tasks;
+        state.completedCountTotal = last.snapshot.completedCountTotal;
+        saveUserState();
+        sfx.undo();
+        updateUndoUI();
+        renderAll();
+        showToast(`↩ 已撤回：${last.label}`);
+      };
+
+      document.getElementById("undoBtn").addEventListener("click", performUndo);
+      document.addEventListener("keydown", (e) => {
+        if (!currentUser) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+          const tag = document.activeElement?.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA") return;
+          e.preventDefault();
+          performUndo();
+        }
+      });
+
+      /* ================= 数据持久化 ================= */
+      const saveUserState = () => {
+        if (!currentUser) return;
+        saveJSON(STORAGE_DATA_PREFIX + currentUser.username, state);
+      };
+
+      const loadUserState = (username) => {
+        const saved = loadJSON(STORAGE_DATA_PREFIX + username, null);
+        if (saved && Array.isArray(saved.tasks) && Array.isArray(saved.categories)) {
+          state = Object.assign(createDefaultData(), saved);
+          state.settings = Object.assign(createDefaultData().settings, saved.settings || {});
+        } else {
+          state = createDefaultData();
+          saveJSON(STORAGE_DATA_PREFIX + username, state);
+        }
+        undoStack = [];
+        updateUndoUI();
+        bgMusic.src = state.settings.musicUrl || "./christmas.mp3";
+        bgMusic.volume = state.settings.volume;
+        syncSettingsUI();
+      };
+
+      /* ================= 星空、飘雪与礼花粒子 ================= */
+      const initStars = () => {
+        const layer = document.getElementById("starsLayer");
+        const count = window.innerWidth < 600 ? 36 : 64;
+        for (let i = 0; i < count; i++) {
+          const s = document.createElement("span");
+          s.className = "star-dot";
+          const size = Math.random() * 2.6 + 1.2;
+          s.style.width = `${size}px`;
+          s.style.height = `${size}px`;
+          s.style.left = `${Math.random() * 100}%`;
+          s.style.top = `${Math.random() * 68}%`;
+          s.style.setProperty("--dur", `${(Math.random() * 3 + 2).toFixed(1)}s`);
+          s.style.setProperty("--delay", `${(Math.random() * 3).toFixed(1)}s`);
+          layer.appendChild(s);
+        }
+      };
+
+      const snowCanvas = document.getElementById("snowCanvas");
+      const sCtx = snowCanvas.getContext("2d");
+      let flakes = [];
+
+      const resizeCanvases = () => {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      };
+
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const cCtx = confettiCanvas.getContext("2d");
+      let particles = [];
+
+      const burstConfetti = (x, y) => {
+        const colors = ["#f6d382", "#e64848", "#5fe0b7", "#7cc4ff", "#fff9eb"];
+        for (let i = 0; i < 28; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 5 + 2;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.5,
+            size: Math.random() * 5 + 3,
+            color: colors[i % colors.length],
+            alpha: 1,
+            gravity: 0.14
+          });
+        }
+      };
+
+      const initSnow = () => {
+        resizeCanvases();
+        const count = window.innerWidth < 600 ? 45 : 85;
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 3 + 1.1,
+          speed: Math.random() * 1.1 + 0.35,
+          drift: (Math.random() - 0.5) * 0.6,
+          alpha: Math.random() * 0.65 + 0.25
+        }));
+      };
+
+      const animateScene = () => {
+        sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of flakes) {
+          f.y += f.speed;
+          f.x += f.drift + Math.sin(f.y * 0.01) * 0.25;
+          if (f.y > snowCanvas.height + 10) {
+            f.y = -10;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 10) f.x = -10;
+          if (f.x < -10) f.x = snowCanvas.width + 10;
+          sCtx.beginPath();
+          sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sCtx.fillStyle = `rgba(255, 252, 245, ${f.alpha})`;
+          sCtx.fill();
+        }
+
+        if (particles.length > 0) {
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.alpha -= 0.022;
+            if (p.alpha <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            cCtx.globalAlpha = p.alpha;
+            cCtx.fillStyle = p.color;
+            cCtx.beginPath();
+            cCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            cCtx.fill();
+          }
+          cCtx.globalAlpha = 1;
+        }
+        requestAnimationFrame(animateScene);
+      };
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* ================= 登录 / 注册逻辑 ================= */
+      const authView = document.getElementById("authView");
+      const mainApp = document.getElementById("mainApp");
+      const authError = document.getElementById("authError");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+
+      const showAuthError = (msg) => {
+        authError.textContent = msg;
+        authError.classList.add("show");
+      };
+      const clearAuthError = () => {
+        authError.textContent = "";
+        authError.classList.remove("show");
+      };
+
+      document.querySelectorAll(".auth-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          clearAuthError();
+          document.querySelectorAll(".auth-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          const isLogin = tab.dataset.authTab === "login";
+          loginForm.classList.toggle("hidden", !isLogin);
+          registerForm.classList.toggle("hidden", isLogin);
+        });
+      });
+
+      document.querySelectorAll("[data-toggle-pwd]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.togglePwd);
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          btn.textContent = show ? "🙈" : "👁️";
+        });
+      });
+
+      const enterApp = (user) => {
+        currentUser = user;
+        saveJSON(STORAGE_CURRENT, user);
+        document.body.classList.add("logged-in");
+        authView.classList.add("hidden");
+        mainApp.classList.remove("hidden");
+        document.getElementById("userGreeting").textContent = `你好，${user.nickname} 🎅`;
+        loadUserState(user.username);
+        renderAll();
+        tryPlayBgMusic();
+      };
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearAuthError();
+        const username = document.getElementById("loginUsername").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const users = loadJSON(STORAGE_USERS, {});
+        const user = users[username];
+        if (!user || user.password !== password) {
+          showAuthError("用户名或密码不正确，请重试或切换到「注册」创建账号。");
+          return;
+        }
+        if (document.getElementById("rememberUsername").checked) {
+          localStorage.setItem(STORAGE_REMEMBER, username);
+        } else {
+          localStorage.removeItem(STORAGE_REMEMBER);
+        }
+        enterApp({ username: user.username, nickname: user.nickname });
+        showToast(`🎄 欢迎回来，${user.nickname}！`);
+      });
+
+      registerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearAuthError();
+        const username = document.getElementById("regUsername").value.trim();
+        const nickname = document.getElementById("regNickname").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const confirm = document.getElementById("regConfirm").value;
+        if (username.length < 2) return showAuthError("用户名至少需要 2 个字符。");
+        if (password.length < 4) return showAuthError("密码长度至少为 4 位。");
+        if (password !== confirm) return showAuthError("两次输入的密码不一致。");
+        const users = loadJSON(STORAGE_USERS, {});
+        if (users[username]) return showAuthError("该用户名已被注册，请换一个或直接登录。");
+        users[username] = { username, nickname, password, createdAt: Date.now() };
+        saveJSON(STORAGE_USERS, users);
+        enterApp({ username, nickname });
+        sfx.complete();
+        showToast(`🎁 注册成功！欢迎 ${nickname}`);
+      });
+
+      document.getElementById("guestEnterBtn").addEventListener("click", () => {
+        enterApp({ username: "__guest__", nickname: "圣诞游客" });
+        showToast("🦌 已进入游客模式，数据保存在本机");
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        stopTimer();
+        currentUser = null;
+        localStorage.removeItem(STORAGE_CURRENT);
+        document.body.classList.remove("logged-in");
+        mainApp.classList.add("hidden");
+        authView.classList.remove("hidden");
+        showToast("已安全退出登录");
+      });
+
+      /* ================= 视图切换 ================= */
+      const switchView = (viewName) => {
+        activeView = viewName;
+        document.querySelectorAll(".nav-tab").forEach((t) =>
+          t.classList.toggle("active", t.dataset.view === viewName)
+        );
+        document.querySelectorAll(".view-panel").forEach((p) =>
+          p.classList.toggle("active", p.id === `view-${viewName}`)
+        );
+        if (viewName === "categories") renderCategories();
+        if (viewName === "history") renderHistory();
+        if (viewName === "timer") renderTimerTaskSelect();
+      };
+
+      document.querySelectorAll(".nav-tab").forEach((tab) => {
+        tab.addEventListener("click", () => switchView(tab.dataset.view));
+      });
+
+      /* ================= 渲染：分类下拉与待办列表 ================= */
+      const getCatById = (id) => state.categories.find((c) => c.id === id) || state.categories[0] || { id: "", name: "未分类", emoji: "📌", color: "#f6d382" };
+
+      const populateCategorySelects = () => {
+        const selects = [document.getElementById("newTaskCat"), document.getElementById("editTaskCat")];
+        const html = state.categories
+          .map((c) => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.emoji)} ${escapeHTML(c.name)}</option>`)
+          .join("");
+        selects.forEach((sel) => {
+          const prev = sel.value;
+          sel.innerHTML = html;
+          if (state.categories.some((c) => c.id === prev)) sel.value = prev;
+        });
+      };
+
+      const renderTasksView = () => {
+        populateCategorySelects();
+
+        // 进度条
+        const total = state.tasks.length;
+        const done = state.tasks.filter((t) => t.completed).length;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        document.getElementById("progressPct").textContent = `${pct}%`;
+        document.getElementById("progressFill").style.width = `${pct}%`;
+        document.getElementById("taskSummaryPill").textContent = `已完成 ${done} / ${total}`;
+
+        let msg = "🦌 驯鹿正在准备出发，先添加或完成一个任务吧！";
+        if (total > 0 && pct === 0) msg = "❄️ 新雪已落，点亮今天的第一颗星吧！";
+        else if (pct > 0 && pct < 50) msg = "🛷 驯鹿正在加速派送！继续加油～";
+        else if (pct >= 50 && pct < 100) msg = "✨ 已经完成过半啦，圣诞老人为你点赞！";
+        else if (total > 0 && pct === 100) msg = "🎉 今日心愿全部达成！圣诞快乐！";
+        document.getElementById("progressMsg").textContent = msg;
+
+        // 分类筛选胶囊
+        const chipBox = document.getElementById("catFilterChips");
+        chipBox.innerHTML = `
+          <button type="button" class="chip ${filterCategory === "all" ? "active" : ""}" data-cat="all">✨ 全部分类</button>
+          ${state.categories
+            .map((c) => `<button type="button" class="chip ${filterCategory === c.id ? "active" : ""}" data-cat="${escapeHTML(c.id)}">${escapeHTML(c.emoji)} ${escapeHTML(c.name)}</button>`)
+            .join("")}
+        `;
+        chipBox.querySelectorAll(".chip").forEach((ch) => {
+          ch.addEventListener("click", () => {
+            filterCategory = ch.dataset.cat;
+            renderTasksView();
+          });
+        });
+
+        // 筛选 + 排序（置顶优先，未完成优先）
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = state.tasks
+          .filter((t) => (filterCategory === "all" ? true : t.categoryId === filterCategory))
+          .filter((t) => {
+            if (filterStatus === "active") return !t.completed;
+            if (filterStatus === "completed") return t.completed;
+            return true;
+          })
+          .filter((t) => {
+            if (!q) return true;
+            return t.title.toLowerCase().includes(q) || (t.note || "").toLowerCase().includes(q);
+          })
+          .sort((a, b) => {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            if (a.completed !== b.completed) return a.completed ? 1 : -1;
+            return b.createdAt - a.createdAt;
+          });
+
+        const listEl = document.getElementById("taskList");
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <span class="emoji">🎄</span>
+              <p>这里暂时空空如也，去添加一个圣诞小任务吧～</p>
+            </div>
+          `;
+          return;
+        }
+
+        const priorityMap = {
+          high: { label: "🔥 紧急", cls: "tag-priority-high" },
+          medium: { label: "⭐ 普通", cls: "tag-priority-medium" },
+          low: { label: "🍀 轻松", cls: "tag-priority-low" }
+        };
+
+        listEl.innerHTML = filtered
+          .map((t) => {
+            const cat = getCatById(t.categoryId);
+            const pr = priorityMap[t.priority] || priorityMap.medium;
+            return `
+              <div class="task-item ${t.completed ? "completed" : ""} ${t.pinned ? "pinned" : ""}" data-id="${escapeHTML(t.id)}">
+                <button type="button" class="task-check" data-action="toggle" title="勾选完成">${t.completed ? "✓" : ""}</button>
+                <div class="task-body">
+                  <div class="task-title">${escapeHTML(t.title)}</div>
+                  ${t.note ? `<div class="task-note">${escapeHTML(t.note)}</div>` : ""}
+                  <div class="task-meta">
+                    <span class="tag" style="border:1px solid ${escapeHTML(cat.color)}55;">${escapeHTML(cat.emoji)} ${escapeHTML(cat.name)}</span>
+                    <span class="tag ${pr.cls}">${pr.label}</span>
+                    ${t.pinned ? `<span class="tag" style="color:var(--gold);">📌 已置顶</span>` : ""}
+                  </div>
+                </div>
+                <div class="task-actions">
+                  <button type="button" class="icon-btn" data-action="focus" title="发送到圣诞计时器">🎯</button>
+                  <button type="button" class="icon-btn" data-action="pin" title="置顶/取消置顶">${t.pinned ? "📍" : "📌"}</button>
+                  <button type="button" class="icon-btn" data-action="edit" title="编辑">✏️</button>
+                  <button type="button" class="icon-btn danger" data-action="delete" title="删除">🗑️</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll(".task-item").forEach((item) => {
+          const id = item.dataset.id;
+          item.querySelectorAll("[data-action]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const action = btn.dataset.action;
+              if (action === "toggle") toggleTask(id, e);
+              else if (action === "delete") deleteTask(id);
+              else if (action === "pin") togglePin(id);
+              else if (action === "edit") openEditModal(id);
+              else if (action === "focus") {
+                switchView("timer");
+                document.getElementById("timerTaskSelect").value = id;
+                showToast("🎯 已关联到圣诞计时器，准备专注吧！");
+              }
+            });
+          });
+        });
+      };
+
+      /* ================= 待办 CRUD ================= */
+      document.getElementById("addTaskForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById("newTaskTitle");
+        const title = titleInput.value.trim();
+        if (!title) return;
+        const categoryId = document.getElementById("newTaskCat").value;
+        const priority = document.getElementById("newTaskPriority").value;
+        const note = document.getElementById("newTaskNote").value.trim();
+
+        pushUndo(`新增“${title}”`);
+        state.tasks.unshift({
+          id: uid(),
+          title,
+          categoryId,
+          priority,
+          note,
+          completed: false,
+          pinned: false,
+          createdAt: Date.now(),
+          completedAt: null
+        });
+        saveUserState();
+        titleInput.value = "";
+        document.getElementById("newTaskNote").value = "";
+        sfx.add();
+        renderAll();
+        showToast(`🎁 已新增“${title}”`, true);
+      });
+
+      const toggleTask = (id, event) => {
+        const task = state.tasks.find((t) => t.id === id);
+        if (!task) return;
+        pushUndo(`${task.completed ? "恢复" : "完成"}“${task.title}”`);
+        task.completed = !task.completed;
+        task.completedAt = task.completed ? Date.now() : null;
+        if (task.completed) {
+          state.completedCountTotal = (state.completedCountTotal || 0) + 1;
+          sfx.complete();
+          const rect = event.currentTarget.getBoundingClientRect();
+          burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          showToast(`✨ 完成“${task.title}”！`, true);
+        } else {
+          showToast(`已恢复“${task.title}”为进行中`, true);
+        }
+        saveUserState();
+        renderAll();
+      };
+
+      const deleteTask = (id) => {
+        const idx = state.tasks.findIndex((t) => t.id === id);
+        if (idx === -1) return;
+        const title = state.tasks[idx].title;
+        pushUndo(`删除“${title}”`);
+        state.tasks.splice(idx, 1);
+        saveUserState();
+        renderAll();
+        showToast(`已删除“${title}”`, true);
+      };
+
+      const togglePin = (id) => {
+        const task = state.tasks.find((t) => t.id === id);
+        if (!task) return;
+        task.pinned = !task.pinned;
+        saveUserState();
+        renderTasksView();
+      };
+
+      /* 编辑弹窗 */
+      const editModal = document.getElementById("editModal");
+      const openEditModal = (id) => {
+        const task = state.tasks.find((t) => t.id === id);
+        if (!task) return;
+        editingTaskId = id;
+        populateCategorySelects();
+        document.getElementById("editTaskTitle").value = task.title;
+        document.getElementById("editTaskCat").value = task.categoryId;
+        document.getElementById("editTaskPriority").value = task.priority;
+        document.getElementById("editTaskNote").value = task.note || "";
+        editModal.classList.remove("hidden");
+      };
+      const closeEditModal = () => {
+        editingTaskId = null;
+        editModal.classList.add("hidden");
+      };
+      document.getElementById("closeEditModal").addEventListener("click", closeEditModal);
+      document.getElementById("cancelEditBtn").addEventListener("click", closeEditModal);
+      document.getElementById("saveEditBtn").addEventListener("click", () => {
+        const task = state.tasks.find((t) => t.id === editingTaskId);
+        const title = document.getElementById("editTaskTitle").value.trim();
+        if (!task || !title) return;
+        pushUndo(`编辑“${task.title}”`);
+        task.title = title;
+        task.categoryId = document.getElementById("editTaskCat").value;
+        task.priority = document.getElementById("editTaskPriority").value;
+        task.note = document.getElementById("editTaskNote").value.trim();
+        saveUserState();
+        closeEditModal();
+        renderAll();
+        showToast(`✏️ 已更新“${title}”`, true);
+      });
+
+      document.querySelectorAll("#statusFilterChips .chip").forEach((ch) => {
+        ch.addEventListener("click", () => {
+          document.querySelectorAll("#statusFilterChips .chip").forEach((c) => c.classList.remove("active"));
+          ch.classList.add("active");
+          filterStatus = ch.dataset.status;
+          renderTasksView();
+        });
+      });
+
+      document.getElementById("taskSearchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderTasksView();
+      });
+
+      /* ================= 分类看板 ================= */
+      const renderCategories = () => {
+        const grid = document.getElementById("catGrid");
+        grid.innerHTML = state.categories
+          .map((c) => {
+            const list = state.tasks.filter((t) => t.categoryId === c.id);
+            const done = list.filter((t) => t.completed).length;
+            const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+            const previews = list.slice(0, 3);
+            return `
+              <div class="cat-card" style="border-top:3px solid ${escapeHTML(c.color)};">
+                <div class="cat-card-head">
+                  <div class="cat-title-wrap">
+                    <div class="cat-icon" style="background:${escapeHTML(c.color)}28;">${escapeHTML(c.emoji)}</div>
+                    <div>
+                      <div style="font-weight:700; font-size:15px;">${escapeHTML(c.name)}</div>
+                      <div style="font-size:12px; color:var(--text-muted);">${done} / ${list.length} 已完成</div>
+                    </div>
+                  </div>
+                  ${c.builtin ? "" : `<button type="button" class="icon-btn danger" data-del-cat="${escapeHTML(c.id)}" title="删除分类">🗑️</button>`}
+                </div>
+                <div class="progress-track" style="height:8px;">
+                  <div class="progress-fill" style="width:${pct}%; background:${escapeHTML(c.color)};"></div>
+                </div>
+                <ul class="cat-preview-list">
+                  ${previews.length ? previews.map((p) => `<li>${p.completed ? "✅" : "▫️"} ${escapeHTML(p.title)}</li>`).join("") : "<li>暂无待办任务</li>"}
+                </ul>
+                <button type="button" class="btn-ghost" data-jump-cat="${escapeHTML(c.id)}">查看此分类待办 →</button>
+              </div>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-jump-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            filterCategory = btn.dataset.jumpCat;
+            switchView("tasks");
+            renderTasksView();
+          });
+        });
+
+        grid.querySelectorAll("[data-del-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.delCat;
+            const cat = state.categories.find((c) => c.id === id);
+            if (!cat) return;
+            pushUndo(`删除分类“${cat.name}”`);
+            state.categories = state.categories.filter((c) => c.id !== id);
+            state.tasks.forEach((t) => {
+              if (t.categoryId === id) t.categoryId = DEFAULT_CATEGORIES[0].id;
+            });
+            if (filterCategory === id) filterCategory = "all";
+            saveUserState();
+            renderAll();
+            showToast(`已删除分类“${cat.name}”`, true);
+          });
+        });
+      };
+
+      document.getElementById("addCatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("newCatName").value.trim();
+        const emoji = document.getElementById("newCatEmoji").value.trim() || "🎀";
+        const color = document.getElementById("newCatColor").value || "#f6d382";
+        if (!name) return;
+        pushUndo(`新增分类“${name}”`);
+        state.categories.push({ id: uid(), name, emoji, color, builtin: false });
+        document.getElementById("newCatName").value = "";
+        saveUserState();
+        sfx.add();
+        renderAll();
+        showToast(`🗂️ 已创建分类“${emoji} ${name}”`, true);
+      });
+
+      /* ================= 圣诞计时器 ================= */
+      let timerMode = "pomodoro"; // pomodoro | custom | stopwatch
+      let timerTotalSec = 25 * 60;
+      let timerRemainSec = 25 * 60;
+      let timerElapsedSec = 0;
+      let timerRunning = false;
+      let timerInterval = null;
+
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerCircle = document.getElementById("timerProgressCircle");
+      const timerStatusText = document.getElementById("timerStatusText");
+      const timerStartBtn = document.getElementById("timerStartBtn");
+
+      const updateTimerDisplay = () => {
+        if (timerMode === "stopwatch") {
+          timerDisplay.textContent = formatTime(timerElapsedSec);
+          const progress = (timerElapsedSec % 60) / 60;
+          timerCircle.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+        } else {
+          timerDisplay.textContent = formatTime(timerRemainSec);
+          const ratio = timerTotalSec > 0 ? timerRemainSec / timerTotalSec : 0;
+          timerCircle.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
+        }
+        document.getElementById("focusTotalTag").textContent = `累计专注：${state.focusMinutes || 0} 分钟`;
+      };
+
+      const stopTimer = () => {
+        timerRunning = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        timerStartBtn.textContent = "▶️ 开始";
+      };
+
+      const resetTimer = () => {
+        stopTimer();
+        if (timerMode === "stopwatch") {
+          timerElapsedSec = 0;
+          timerStatusText.textContent = "秒表已归零";
+        } else {
+          timerRemainSec = timerTotalSec;
+          timerStatusText.textContent = "准备开始圣诞专注";
+        }
+        updateTimerDisplay();
+      };
+
+      const renderTimerTaskSelect = () => {
+        const sel = document.getElementById("timerTaskSelect");
+        const prev = sel.value;
+        const activeTasks = state.tasks.filter((t) => !t.completed);
+        sel.innerHTML = `<option value="">（不关联具体任务）</option>` +
+          activeTasks.map((t) => `<option value="${escapeHTML(t.id)}">${escapeHTML(t.title)}</option>`).join("");
+        if (activeTasks.some((t) => t.id === prev)) sel.value = prev;
+      };
+
+      document.querySelectorAll("[data-timer-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-timer-mode]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          timerMode = btn.dataset.timerMode;
+          document.getElementById("pomoSubTabs").classList.toggle("hidden", timerMode !== "pomodoro");
+          document.getElementById("customTimerInputs").classList.toggle("hidden", timerMode !== "custom");
+          if (timerMode === "pomodoro") timerTotalSec = 25 * 60;
+          if (timerMode === "custom") {
+            const m = Math.max(0, parseInt(document.getElementById("customMin").value || "0", 10));
+            const s = Math.max(0, Math.min(59, parseInt(document.getElementById("customSec").value || "0", 10)));
+            timerTotalSec = Math.max(10, m * 60 + s);
+          }
+          resetTimer();
+        });
+      });
+
+      document.querySelectorAll("[data-pomo-min]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-pomo-min]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          timerTotalSec = parseInt(btn.dataset.pomoMin, 10) * 60;
+          resetTimer();
+        });
+      });
+
+      document.getElementById("applyCustomTimer").addEventListener("click", () => {
+        const m = Math.max(0, parseInt(document.getElementById("customMin").value || "0", 10));
+        const s = Math.max(0, Math.min(59, parseInt(document.getElementById("customSec").value || "0", 10)));
+        timerTotalSec = Math.max(5, m * 60 + s);
+        resetTimer();
+        showToast(`⏳ 已设置为 ${formatTime(timerTotalSec)}`);
+      });
+
+      timerStartBtn.addEventListener("click", () => {
+        if (timerRunning) {
+          stopTimer();
+          timerStatusText.textContent = "已暂停，随时继续";
+          return;
+        }
+        timerRunning = true;
+        timerStartBtn.textContent = "⏸ 暂停";
+        timerStatusText.textContent = timerMode === "stopwatch" ? "正在正计时..." : "专注中，雪花陪着你 ❄️";
+        timerInterval = setInterval(() => {
+          if (timerMode === "stopwatch") {
+            timerElapsedSec += 1;
+            updateTimerDisplay();
+          } else {
+            timerRemainSec -= 1;
+            updateTimerDisplay();
+            if (timerRemainSec <= 0) {
+              stopTimer();
+              const addMin = Math.max(1, Math.round(timerTotalSec / 60));
+              state.focusMinutes = (state.focusMinutes || 0) + addMin;
+              saveUserState();
+              sfx.timerDone();
+              burstConfetti(window.innerWidth / 2, window.innerHeight / 3);
+              timerStatusText.textContent = "专注完成！圣诞快乐 🎉";
+              document.getElementById("timerDoneMsg").textContent = `本次完成 ${addMin} 分钟专注，喝杯热可可休息一下吧！`;
+              document.getElementById("timerDoneModal").classList.remove("hidden");
+              updateTimerDisplay();
+            }
+          }
+        }, 1000);
+      });
+
+      document.getElementById("timerResetBtn").addEventListener("click", resetTimer);
+      document.getElementById("closeTimerDoneBtn").addEventListener("click", () => {
+        document.getElementById("timerDoneModal").classList.add("hidden");
+      });
+
+      /* ================= 成就与已完成 ================= */
+      const renderHistory = () => {
+        const doneTasks = state.tasks
+          .filter((t) => t.completed)
+          .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+
+        document.getElementById("historyStats").innerHTML = `
+          <div class="stat-card">
+            <div class="stat-label">当前已完成</div>
+            <div class="stat-val">${doneTasks.length}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">累计完成次数</div>
+            <div class="stat-val">${state.completedCountTotal || doneTasks.length}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">累计专注分钟</div>
+            <div class="stat-val">${state.focusMinutes || 0}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">当前分类数量</div>
+            <div class="stat-val">${state.categories.length}</div>
+          </div>
+        `;
+
+        const totalDone = state.completedCountTotal || doneTasks.length;
+        const focus = state.focusMinutes || 0;
+        const badges = [
+          { emoji: "❄️", name: "初雪启程", desc: "完成第 1 个任务", ok: totalDone >= 1 },
+          { emoji: "🧝", name: "圣诞精灵", desc: "累计完成 5 个任务", ok: totalDone >= 5 },
+          { emoji: "🎉", name: "派对大师", desc: "拥有 5 个以上分类", ok: state.categories.length >= 5 },
+          { emoji: "🕯️", name: "暖冬专注者", desc: "累计专注满 25 分钟", ok: focus >= 25 },
+          { emoji: "🎅", name: "传奇驯鹿", desc: "累计完成 10 个任务", ok: totalDone >= 10 }
+        ];
+
+        document.getElementById("badgesGrid").innerHTML = badges
+          .map((b) => `
+            <div class="ach-badge ${b.ok ? "unlocked" : ""}">
+              <span class="b-emoji">${b.emoji}</span>
+              <h4>${b.name}</h4>
+              <p>${b.desc}</p>
+            </div>
+          `)
+          .join("");
+
+        const timeline = document.getElementById("completedTimeline");
+        if (doneTasks.length === 0) {
+          timeline.innerHTML = `<div class="empty-state"><span class="emoji">🧦</span><p>还没有已完成事项，去完成一个点亮圣诞袜吧！</p></div>`;
+          return;
+        }
+        timeline.innerHTML = doneTasks
+          .map((t) => {
+            const cat = getCatById(t.categoryId);
+            const dateStr = t.completedAt ? new Date(t.completedAt).toLocaleString("zh-CN") : "刚刚";
+            return `
+              <div class="task-item completed">
+                <div class="task-check">✓</div>
+                <div class="task-body">
+                  <div class="task-title">${escapeHTML(t.title)}</div>
+                  <div class="task-meta">
+                    <span class="tag">${escapeHTML(cat.emoji)} ${escapeHTML(cat.name)}</span>
+                    <span class="tag">🕒 ${escapeHTML(dateStr)}</span>
+                  </div>
+                </div>
+                <div class="task-actions">
+                  <button type="button" class="btn-ghost" data-restore="${escapeHTML(t.id)}">↩ 还原</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        timeline.querySelectorAll("[data-restore]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const t = state.tasks.find((item) => item.id === btn.dataset.restore);
+            if (!t) return;
+            pushUndo(`还原“${t.title}”`);
+            t.completed = false;
+            t.completedAt = null;
+            saveUserState();
+            renderAll();
+            showToast(`↩ 已还原“${t.title}”`, true);
+          });
+        });
+      };
+
+      document.getElementById("clearCompletedBtn").addEventListener("click", () => {
+        const count = state.tasks.filter((t) => t.completed).length;
+        if (count === 0) return showToast("当前没有已完成事项可清空");
+        pushUndo(`清空 ${count} 项已完成事项`);
+        state.tasks = state.tasks.filter((t) => !t.completed);
+        saveUserState();
+        renderAll();
+        showToast(`🧹 已清空 ${count} 项已完成事项`, true);
+      });
+
+      /* ================= 音效与设置 ================= */
+      const syncSettingsUI = () => {
+        document.getElementById("settingBgMusic").checked = !!state.settings.bgMusicEnabled;
+        document.getElementById("settingSfx").checked = !!state.settings.sfxEnabled;
+        const volPct = Math.round((state.settings.volume ?? 0.65) * 100);
+        document.getElementById("settingVolume").value = volPct;
+        document.getElementById("volumeVal").textContent = `${volPct}%`;
+        document.getElementById("settingMusicUrl").value = state.settings.musicUrl || "./christmas.mp3";
+        updateMusicUI();
+      };
+
+      document.getElementById("topMusicToggle").addEventListener("click", () => {
+        if (musicBoxPlaying) {
+          stopMusicBox();
+          return;
+        }
+        if (bgMusicError) {
+          startMusicBox();
+          return;
+        }
+        if (bgMusic.paused) {
+          state.settings.bgMusicEnabled = true;
+          saveUserState();
+          syncSettingsUI();
+          tryPlayBgMusic();
+        } else {
+          bgMusic.pause();
+          state.settings.bgMusicEnabled = false;
+          saveUserState();
+          syncSettingsUI();
+        }
+      });
+
+      document.getElementById("autoplayHintBtn").addEventListener("click", () => {
+        tryPlayBgMusic();
+      });
+
+      document.getElementById("settingBgMusic").addEventListener("change", (e) => {
+        state.settings.bgMusicEnabled = e.target.checked;
+        saveUserState();
+        if (e.target.checked) {
+          tryPlayBgMusic();
+        } else {
+          bgMusic.pause();
+          stopMusicBox();
+        }
+        updateMusicUI();
+      });
+
+      document.getElementById("settingSfx").addEventListener("change", (e) => {
+        state.settings.sfxEnabled = e.target.checked;
+        saveUserState();
+        if (e.target.checked) sfx.add();
+      });
+
+      document.getElementById("settingVolume").addEventListener("input", (e) => {
+        const val = parseInt(e.target.value, 10) / 100;
+        state.settings.volume = val;
+        bgMusic.volume = val;
+        document.getElementById("volumeVal").textContent = `${e.target.value}%`;
+        saveUserState();
+      });
+
+      document.getElementById("musicBoxToggleBtn").addEventListener("click", () => {
+        if (musicBoxPlaying) {
+          stopMusicBox();
+        } else {
+          bgMusic.pause();
+          startMusicBox();
+        }
+      });
+
+      document.getElementById("saveMusicUrlBtn").addEventListener("click", () => {
+        const url = document.getElementById("settingMusicUrl").value.trim() || "./christmas.mp3";
+        state.settings.musicUrl = url;
+        bgMusicError = false;
+        bgMusic.src = url;
+        bgMusic.load();
+        saveUserState();
+        if (state.settings.bgMusicEnabled) tryPlayBgMusic();
+        showToast("🎵 已更新背景音乐路径");
+      });
+
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        pushUndo("重置演示数据");
+        const demo = createDefaultData();
+        state.categories = demo.categories;
+        state.tasks = demo.tasks;
+        saveUserState();
+        renderAll();
+        showToast("🎁 已恢复默认圣诞演示数据", true);
+      });
+
+      /* ================= 总渲染与初始化 ================= */
+      const renderAll = () => {
+        renderTasksView();
+        renderCategories();
+        renderHistory();
+        renderTimerTaskSelect();
+        updateTimerDisplay();
+      };
+
+      const init = () => {
+        initStars();
+        initSnow();
+        animateScene();
+
+        const remembered = localStorage.getItem(STORAGE_REMEMBER);
+        if (remembered) {
+          document.getElementById("loginUsername").value = remembered;
+        }
+
+        const savedCurrent = loadJSON(STORAGE_CURRENT, null);
+        if (savedCurrent && savedCurrent.username) {
+          enterApp(savedCurrent);
+        } else {
+          updateMusicUI();
+        }
+      };
+
+      init();
+    })();
+  </script>
 </body>
 </html>
