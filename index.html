@@ -136,7 +136,10 @@ const bgm = document.getElementById('bgm');
 const musicBtn = document.getElementById('musicBtn');
 musicBtn.addEventListener('click', function(){
   if(bgm.paused){
-    bgm.play().catch(function(e){ alert('音频播放失败：' + e.message); });
+    bgm.play().catch(function(e){
+      if(e.name === 'AbortError') return; // 忽略被中断的报错
+      alert('音频播放失败：' + e.message);
+    });
     musicBtn.innerText = '⏸ 暂停圣诞歌';
   }else{
     bgm.pause();
