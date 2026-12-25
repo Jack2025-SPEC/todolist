@@ -3,179 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🎄 圣诞 TodoList</title>
+  <title>圣诞 TodoList</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: "Microsoft Yahei", sans-serif;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft Yahei", sans-serif; }
     body {
-      background: linear-gradient(180deg, #0f2040, #1a3a66);
-      color: #fff;
-      min-height: 100vh;
-      padding-bottom: 80px;
-      position: relative;
-      overflow-x: hidden;
+      background: linear-gradient(180deg, #0b1830, #142b4d);
+      color: #fff; min-height: 100vh; padding-bottom: 70px;
+      position: relative; overflow-x: hidden;
     }
-    /* 雪花 */
     .snowflake {
-      position: fixed;
-      top: -10px;
-      color: #fff;
-      font-size: 1rem;
-      animation: fall linear infinite;
-      opacity: 0.8;
-      pointer-events: none;
+      position: fixed; top: -10px; color: #fff; font-size: 1rem;
+      animation: fall linear infinite; opacity: 0.8; pointer-events: none; z-index: 1;
     }
-    @keyframes fall {
-      to {
-        transform: translateY(100vh) rotate(360deg);
-      }
-    }
-    .container {
-      max-width: 700px;
-      margin: 30px auto;
-      padding: 0 20px;
-    }
+    @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; position: relative; z-index: 2; }
+    .hidden { display: none; }
     .card {
-      background: rgba(255,255,255,0.12);
-      backdrop-filter: blur(10px);
-      border-radius: 20px;
-      padding: 24px;
-      border: 1px solid rgba(255,255,255,0.2);
-      margin-bottom: 20px;
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+      border-radius: 20px; padding: 24px; border: 1px solid rgba(255,255,255,0.2);
     }
-    .hidden {
-      display: none;
-    }
-    h1 {
-      text-align: center;
-      color: #ffd700;
-      margin-bottom: 20px;
-      text-shadow: 0 0 8px #c82333;
-    }
-    .form-group {
-      margin-bottom: 16px;
-    }
-    label {
-      display: block;
-      margin-bottom: 6px;
-      color: #ffeeba;
-    }
-    input, select, button {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: none;
-      font-size: 16px;
-    }
-    input, select {
-      background: rgba(255,255,255,0.9);
-      color: #222;
-    }
-    .btn-row {
-      display: flex;
-      gap: 10px;
-    }
-    button {
-      cursor: pointer;
-      font-weight: bold;
-      transition: 0.2s;
-    }
-    .btn-green {
-      background: #28a745;
-      color: white;
-    }
-    .btn-red {
-      background: #c82333;
-      color: white;
-    }
-    .btn-gold {
-      background: #ffc107;
-      color: #222;
-    }
-    .btn-blue {
-      background: #007bff;
-      color: white;
-    }
-    button:hover {
-      transform: scale(1.02);
-    }
-    .tip {
-      text-align: center;
-      margin: 10px 0;
-      color: #ffd700;
-    }
-    .category-filter {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 16px 0;
-    }
-    .category-tag {
-      padding: 6px 10px;
-      border-radius: 20px;
-      background: rgba(255,255,255,0.15);
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .category-tag.active {
-      background: #ffd700;
-      color: #111;
-    }
-    .todo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px;
-      background: rgba(255,255,255,0.08);
-      border-radius: 12px;
-      margin: 8px 0;
-    }
-    .todo-item.done .todo-text {
-      text-decoration: line-through;
-      color: #aaa;
-    }
-    .todo-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .timer-box {
-      text-align: center;
-      padding: 16px;
-    }
-    .timer-display {
-      font-size: 36px;
-      color: #ffd700;
-      margin: 10px 0;
-    }
-    .timer-buttons {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    footer {
-      text-align: center;
-      position: fixed;
-      bottom: 10px;
-      width: 100%;
-      font-size: 14px;
-      color: #ddd;
-    }
+    .auth-wrap { display: flex; align-items: center; justify-content: center; gap: 40px; min-height: 90vh; flex-wrap: wrap; }
+    .tree-box { display: flex; flex-direction: column; align-items: center; }
+    .star { font-size: 42px; color: #ffd700; animation: twinkle 0.7s alternate infinite; margin-bottom: -6px; }
+    @keyframes twinkle { from {opacity: 0.6; transform: scale(0.9);} to {opacity: 1; transform: scale(1.1);} }
+    .tree { width: 0; height: 0; border-left: 70px solid transparent; border-right: 70px solid transparent; border-bottom: 100px solid #1a7a3c; position: relative; }
+    .tree.t2 { border-left-width: 90px; border-right-width: 90px; border-bottom-width: 110px; margin-top: -35px; }
+    .tree.t3 { border-left-width: 110px; border-right-width: 110px; border-bottom-width: 130px; margin-top: -40px; }
+    .trunk { width: 36px; height: 50px; background: #7b4b28; margin-top: -8px; border-radius: 0 0 6px 6px; }
+    .auth-form-card { width: 340px; }
+    h1 { text-align: center; color: #ffd700; margin-bottom: 20px; text-shadow: 0 0 8px #c82333; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; color: #ffeeba; }
+    input, select, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: none; font-size: 16px; }
+    input, select { background: rgba(255,255,255,0.9); color: #222; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    button { cursor: pointer; font-weight: bold; transition: 0.2s; }
+    .btn-green { background: #28a745; color: white; }
+    .btn-red { background: #c82333; color: white; }
+    .btn-gold { background: #ffc107; color: #222; }
+    .btn-blue { background: #007bff; color: white; }
+    button:hover { transform: scale(1.02); }
+    .tip { text-align: center; margin: 10px 0; color: #ffd700; }
+    .main-header { text-align: center; margin-bottom: 24px; }
+    .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width:768px) { .main-content { grid-template-columns: 1fr; } }
+    .category-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .category-tag { padding: 6px 10px; border-radius: 20px; background: rgba(255,255,255,0.15); cursor: pointer; font-size: 14px; }
+    .category-tag.active { background: #ffd700; color: #111; }
+    .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: rgba(255,255,255,0.08); border-radius: 12px; margin: 8px 0; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: #aaa; }
+    .todo-left { display: flex; align-items: center; gap: 10px; }
+    .timer-box { text-align: center; }
+    .timer-display { font-size: 36px; color: #ffd700; margin: 16px 0; }
+    .timer-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .music-bar { text-align: center; margin-bottom: 16px; }
+    footer { text-align: center; position: fixed; bottom: 10px; width: 100%; font-size: 14px; color: #ddd; z-index: 2; }
   </style>
 </head>
 <body>
-  <!-- 雪花容器 -->
-  <div id="snow"></div>
+<div id="snow"></div>
+<div class="container">
 
-  <div class="container">
-    <!-- 登录注册 -->
-    <div id="authPage" class="card">
-      <h1>🎄 圣诞 TodoList</h1>
+  <!-- 登录注册页 -->
+  <div id="authPage" class="auth-wrap">
+    <div class="tree-box">
+      <div class="star">★</div>
+      <div class="tree"></div>
+      <div class="tree t2"></div>
+      <div class="tree t3"></div>
+      <div class="trunk"></div>
+      <div style="margin-top:10px;color:#ffd700;font-size:18px;">Merry Christmas</div>
+    </div>
+    <div class="card auth-form-card">
+      <h1>圣诞 TodoList</h1>
       <div id="loginForm">
         <div class="form-group">
           <label>用户名</label>
@@ -191,7 +91,6 @@
         </div>
         <div class="tip" id="authTip"></div>
       </div>
-
       <div id="registerForm" class="hidden">
         <div class="form-group">
           <label>用户名</label>
@@ -212,52 +111,65 @@
         <div class="tip" id="regTip"></div>
       </div>
     </div>
+  </div>
 
-    <!-- 主页面 -->
-    <div id="mainPage" class="hidden">
+  <!-- 主页 -->
+  <div id="mainPage" class="hidden">
+    <div class="main-header">
+      <div class="tree-box" style="margin:0 auto;transform:scale(0.7)">
+        <div class="star">★</div>
+        <div class="tree"></div>
+        <div class="tree t2"></div>
+        <div class="tree t3"></div>
+        <div class="trunk"></div>
+      </div>
+      <h1>我的待办清单</h1>
+      <div class="music-bar">
+        <audio id="bgm" loop preload="auto">
+          <source src="christmas.mp3" type="audio/mpeg">
+          你的浏览器不支持音频播放
+        </audio>
+        <button class="btn-gold" id="musicBtn">🎵 播放圣诞歌</button>
+        <button class="btn-red" onclick="logout()">退出登录</button>
+      </div>
+    </div>
+    <div class="main-content">
       <div class="card">
-        <h1>🎅 我的待办清单</h1>
-        <div class="btn-row" style="justify-content: flex-end;">
-          <button class="btn-red" onclick="logout()">退出登录</button>
-        </div>
-        <div class="form-group" style="margin-top:16px;">
+        <div class="form-group">
           <label>新增待办</label>
           <input id="todoInput" placeholder="写下你的待办事项" onkeydown="if(event.key==='Enter')addTodo()">
         </div>
         <div class="form-group">
           <label>选择分类</label>
           <select id="catSelect">
-            <option value="工作">📘 工作</option>
-            <option value="生活">🏠 生活</option>
-            <option value="购物">🛒 购物</option>
-            <option value="学习">📚 学习</option>
-            <option value="节日">🎄 节日</option>
+            <option value="工作">工作</option>
+            <option value="生活">生活</option>
+            <option value="购物">购物</option>
+            <option value="学习">学习</option>
+            <option value="节日">节日</option>
           </select>
         </div>
         <div class="btn-row">
           <button class="btn-green" onclick="addTodo()">添加</button>
-          <button class="btn-blue" onclick="undo()">↩️ 撤回</button>
+          <button class="btn-blue" onclick="undo()">← 撤回</button>
         </div>
-
         <div class="category-filter" id="catFilter">
           <span class="category-tag active" data-cat="全部">全部</span>
-          <span class="category-tag" data-cat="工作">📘 工作</span>
-          <span class="category-tag" data-cat="生活">🏠 生活</span>
-          <span class="category-tag" data-cat="购物">🛒 购物</span>
-          <span class="category-tag" data-cat="学习">📚 学习</span>
-          <span class="category-tag" data-cat="节日">🎄 节日</span>
+          <span class="category-tag" data-cat="工作">工作</span>
+          <span class="category-tag" data-cat="生活">生活</span>
+          <span class="category-tag" data-cat="购物">购物</span>
+          <span class="category-tag" data-cat="学习">学习</span>
+          <span class="category-tag" data-cat="节日">节日</span>
         </div>
         <div id="todoListWrap"></div>
       </div>
-
-      <!-- 计时器 -->
       <div class="card timer-box">
-        <h2>⏱️ 专注计时器</h2>
+        <h2>专注计时器</h2>
         <div class="timer-display" id="timerText">00:00</div>
         <div class="timer-buttons">
-          <button class="btn-gold" onclick="setTimer(5)">5分钟</button>
-          <button class="btn-gold" onclick="setTimer(15)">15分钟</button>
-          <button class="btn-gold" onclick="setTimer(25)">25分钟</button>
+          <button class="btn-gold" onclick="setTimer(5)">5 分钟</button>
+          <button class="btn-gold" onclick="setTimer(15)">15 分钟</button>
+          <button class="btn-gold" onclick="setTimer(25)">25 分钟</button>
           <button class="btn-green" onclick="startTimer()">开始</button>
           <button class="btn-blue" onclick="pauseTimer()">暂停</button>
           <button class="btn-red" onclick="resetTimer()">重置</button>
@@ -265,188 +177,178 @@
       </div>
     </div>
   </div>
+</div>
+<footer>此 todolist ©2026 归 ab server 所有</footer>
 
-  <footer>此todolist ©️2026 归 ab server所有</footer>
+<script>
+// 雪花
+function createSnow() {
+  const snowWrap = document.getElementById('snow');
+  for (let i = 0; i < 60; i++) {
+    let s = document.createElement('div');
+    s.className = 'snowflake';
+    s.innerText = '*';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDuration = (Math.random() * 5 + 3) + 's';
+    s.style.animationDelay = Math.random() * 4 + 's';
+    snowWrap.appendChild(s);
+  }
+}
+createSnow();
 
-  <script>
-    // 雪花
-    function createSnow() {
-      const snowWrap = document.getElementById('snow');
-      for(let i=0;i<60;i++){
-        let s = document.createElement('div');
-        s.className = 'snowflake';
-        s.innerText = '❄';
-        s.style.left = Math.random()*100 + '%';
-        s.style.animationDuration = (Math.random()*5 + 3)+'s';
-        s.style.animationDelay = Math.random()*4+'s';
-        snowWrap.appendChild(s);
-      }
-    }
-    createSnow();
+// 音乐：播放你自己的 christmas.mp3
+const bgm = document.getElementById("bgm");
+const musicBtn = document.getElementById("musicBtn");
+musicBtn.onclick = function () {
+  if (bgm.paused) {
+    bgm.play();
+    musicBtn.innerText = "⏸ 暂停圣诞歌";
+  } else {
+    bgm.pause();
+    musicBtn.innerText = "🎵 播放圣诞歌";
+  }
+};
 
-    // 数据
-    let currentUser = null;
-    let historyStack = [];
-    let filterCat = "全部";
-    let timerSec = 0;
-    let timerRun = null;
+// 数据
+let currentUser = null;
+let historyStack = [];
+let filterCat = "全部";
+let timerSec = 0;
+let timerRun = null;
 
-    // 本地存储
-    function getUsers(){
-      return JSON.parse(localStorage.getItem("todo_users") || "{}");
-    }
-    function saveUser(userObj){
-      let u = getUsers();
-      u[userObj.name] = userObj;
-      localStorage.setItem("todo_users", JSON.stringify(u));
-    }
-    function getTodo(){
-      if(!currentUser) return [];
-      return JSON.parse(localStorage.getItem("todo_"+currentUser) || "[]");
-    }
-    function saveTodo(list){
-      if(!currentUser) return;
-      localStorage.setItem("todo_"+currentUser, JSON.stringify(list));
-    }
+function getUsers() { return JSON.parse(localStorage.getItem("todo_users") || "{}"); }
+function saveUser(userObj) {
+  let u = getUsers();
+  u[userObj.name] = userObj;
+  localStorage.setItem("todo_users", JSON.stringify(u));
+}
+function getTodo() {
+  if (!currentUser) return [];
+  return JSON.parse(localStorage.getItem("todo_" + currentUser) || "[]");
+}
+function saveTodo(list) {
+  if (!currentUser) return;
+  localStorage.setItem("todo_" + currentUser, JSON.stringify(list));
+}
 
-    // 登录注册
-    function showLogin(){
-      document.getElementById("loginForm").classList.remove("hidden");
-      document.getElementById("registerForm").classList.add("hidden");
-    }
-    function showRegister(){
-      document.getElementById("loginForm").classList.add("hidden");
-      document.getElementById("registerForm").classList.remove("hidden");
-    }
-    function login(){
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPwd").value;
-      const users = getUsers();
-      if(users[u] && users[u].pwd === p){
-        currentUser = u;
-        document.getElementById("authPage").classList.add("hidden");
-        document.getElementById("mainPage").classList.remove("hidden");
-        renderTodo();
-      }else{
-        document.getElementById("authTip").innerText = "用户名或密码错误";
-      }
-    }
-    function register(){
-      const u = document.getElementById("regUser").value.trim();
-      const p = document.getElementById("regPwd").value;
-      const p2 = document.getElementById("regPwd2").value;
-      const users = getUsers();
-      if(!u || !p){
-        document.getElementById("regTip").innerText = "用户名密码不能为空";
-        return;
-      }
-      if(p !== p2){
-        document.getElementById("regTip").innerText = "两次密码不一致";
-        return;
-      }
-      if(users[u]){
-        document.getElementById("regTip").innerText = "用户名已存在";
-        return;
-      }
-      saveUser({name:u, pwd:p});
-      document.getElementById("regTip").innerText = "注册成功，请登录";
-      showLogin();
-    }
-    function logout(){
-      currentUser = null;
-      document.getElementById("mainPage").classList.add("hidden");
-      document.getElementById("authPage").classList.remove("hidden");
-    }
+function showLogin() {
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("registerForm").classList.add("hidden");
+}
+function showRegister() {
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("registerForm").classList.remove("hidden");
+}
+function login() {
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPwd").value;
+  const users = getUsers();
+  if (users[u] && users[u].pwd === p) {
+    currentUser = u;
+    document.getElementById("authPage").classList.add("hidden");
+    document.getElementById("mainPage").classList.remove("hidden");
+    renderTodo();
+  } else {
+    document.getElementById("authTip").innerText = "用户名或密码错误";
+  }
+}
+function register() {
+  const u = document.getElementById("regUser").value.trim();
+  const p = document.getElementById("regPwd").value;
+  const p2 = document.getElementById("regPwd2").value;
+  const users = getUsers();
+  if (!u || !p) { document.getElementById("regTip").innerText = "用户名密码不能为空"; return; }
+  if (p !== p2) { document.getElementById("regTip").innerText = "两次密码不一致"; return; }
+  if (users[u]) { document.getElementById("regTip").innerText = "用户名已存在"; return; }
+  saveUser({ name: u, pwd: p });
+  document.getElementById("regTip").innerText = "注册成功，请登录";
+  showLogin();
+}
+function logout() {
+  bgm.pause();
+  musicBtn.innerText = "🎵 播放圣诞歌";
+  currentUser = null;
+  document.getElementById("mainPage").classList.add("hidden");
+  document.getElementById("authPage").classList.remove("hidden");
+}
 
-    // 待办
-    function pushHistory(){
-      historyStack.push(JSON.stringify(getTodo()));
-      if(historyStack.length>50) historyStack.shift();
-    }
-    function undo(){
-      if(historyStack.length === 0) return alert("没有可撤回操作");
-      const prev = historyStack.pop();
-      saveTodo(JSON.parse(prev));
-      renderTodo();
-    }
-    function addTodo(){
-      pushHistory();
-      const text = document.getElementById("todoInput").value.trim();
-      const cat = document.getElementById("catSelect").value;
-      if(!text) return;
-      const list = getTodo();
-      list.push({id: Date.now(), text, cat, done:false});
-      saveTodo(list);
-      document.getElementById("todoInput").value = "";
-      renderTodo();
-    }
-    function toggleDone(id){
-      pushHistory();
-      const list = getTodo();
-      const item = list.find(x=>x.id == id);
-      if(item) item.done = !item.done;
-      saveTodo(list);
-      renderTodo();
-    }
-    function renderTodo(){
-      const list = getTodo();
-      const wrap = document.getElementById("todoListWrap");
-      wrap.innerHTML = "";
-      const showList = filterCat === "全部" ? list : list.filter(x=>x.cat === filterCat);
-      showList.forEach(item=>{
-        const div = document.createElement("div");
-        div.className = "todo-item " + (item.done ? "done":"");
-        div.innerHTML = `
-          <div class="todo-left">
-            <input type="checkbox" ${item.done?"checked":""} onchange="toggleDone(${item.id})">
-            <span class="todo-text">${item.text} <small>[${item.cat}]</small></span>
-          </div>
-        `;
-        wrap.appendChild(div);
-      })
-    }
+function pushHistory() {
+  historyStack.push(JSON.stringify(getTodo()));
+  if (historyStack.length > 50) historyStack.shift();
+}
+function undo() {
+  if (historyStack.length === 0) return alert("没有可撤回操作");
+  const prev = historyStack.pop();
+  saveTodo(JSON.parse(prev));
+  renderTodo();
+}
+function addTodo() {
+  pushHistory();
+  const text = document.getElementById("todoInput").value.trim();
+  const cat = document.getElementById("catSelect").value;
+  if (!text) return;
+  const list = getTodo();
+  list.push({ id: Date.now(), text, cat, done: false });
+  saveTodo(list);
+  document.getElementById("todoInput").value = "";
+  renderTodo();
+}
+function toggleDone(id) {
+  pushHistory();
+  const list = getTodo();
+  const item = list.find(x => x.id == id);
+  if (item) item.done = !item.done;
+  saveTodo(list);
+  renderTodo();
+}
+function renderTodo() {
+  const list = getTodo();
+  const wrap = document.getElementById("todoListWrap");
+  wrap.innerHTML = "";
+  const showList = filterCat === "全部" ? list : list.filter(x => x.cat === filterCat);
+  showList.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "todo-item " + (item.done ? "done" : "");
+    div.innerHTML = `
+      <div class="todo-left">
+        <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleDone(${item.id})">
+        <span class="todo-text">${item.text} <small>[${item.cat}]</small></span>
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+}
 
-    // 分类筛选
-    document.querySelectorAll(".category-tag").forEach(tag=>{
-      tag.onclick = ()=>{
-        document.querySelectorAll(".category-tag").forEach(t=>t.classList.remove("active"));
-        tag.classList.add("active");
-        filterCat = tag.dataset.cat;
-        renderTodo();
-      }
-    })
+document.querySelectorAll(".category-tag").forEach(tag => {
+  tag.onclick = () => {
+    document.querySelectorAll(".category-tag").forEach(t => t.classList.remove("active"));
+    tag.classList.add("active");
+    filterCat = tag.dataset.cat;
+    renderTodo();
+  };
+});
 
-    // 计时器
-    function setTimer(min){
-      timerSec = min * 60;
-      updateTimerText();
-    }
-    function updateTimerText(){
-      const m = Math.floor(timerSec / 60);
-      const s = timerSec % 60;
-      document.getElementById("timerText").innerText = String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
-    }
-    function startTimer(){
-      if(timerRun) return;
-      timerRun = setInterval(()=>{
-        timerSec--;
-        updateTimerText();
-        if(timerSec <= 0){
-          clearInterval(timerRun);
-          timerRun = null;
-          alert("⏰ 时间到！圣诞铃铛响啦 🎄");
-        }
-      }, 1000);
-    }
-    function pauseTimer(){
+function setTimer(min) { timerSec = min * 60; updateTimerText(); }
+function updateTimerText() {
+  const m = Math.floor(timerSec / 60);
+  const s = timerSec % 60;
+  document.getElementById("timerText").innerText =
+    String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function startTimer() {
+  if (timerRun) return;
+  timerRun = setInterval(() => {
+    timerSec--;
+    updateTimerText();
+    if (timerSec <= 0) {
       clearInterval(timerRun);
       timerRun = null;
+      alert("时间到！圣诞铃铛响啦");
     }
-    function resetTimer(){
-      pauseTimer();
-      timerSec = 0;
-      updateTimerText();
-    }
-  </script>
+  }, 1000);
+}
+function pauseTimer() { clearInterval(timerRun); timerRun = null; }
+function resetTimer() { pauseTimer(); timerSec = 0; updateTimerText(); }
+</script>
 </body>
 </html>
